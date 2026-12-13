@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Chemin de la Promesse</title>
-<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Trois vies, un chrono, un joker 50/50, puis une explication et la référence biblique après chaque réponse. Style carte de voyage illustrée, bleu mer et sable.">
+<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Trois vies, un chrono, un joker 50/50, puis une explication et la référence biblique après chaque réponse. Classement commun des meilleurs scores. Style carte de voyage illustrée, bleu mer et sable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -62,6 +62,17 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .ref{color:var(--mute);font-size:14px}
 .big{font:800 52px/1 Cinzel,serif;color:var(--acc);margin:0}
 .muted{color:var(--mute);margin:0}
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lb li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;border:2px solid var(--line)}
+.lb li.me{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.lb .rk{font:800 18px Cinzel,serif;color:var(--mute)}
+.lb li:nth-child(-n+3) .rk{color:var(--acc)}
+.lb .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .nm small{display:block;font-weight:600;color:var(--mute);font-size:13px}
+.lb .pt{font-weight:800;font-size:18px}
+form.row input{flex:1 1 180px;font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+form.row input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.err{color:var(--acc);font-weight:700}
 p{margin:0}
 @media(prefers-reduced-motion:reduce){#tok{transition:none}.st.cur .ring{animation:none}}
 </style>
@@ -183,6 +194,31 @@ const heart=c=>'<svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.6A5 5 0 0 1 12 6
 const L='ABCD';
 const map=document.getElementById('map'),card=document.getElementById('card');
 let S=null,mode='start',timer=null,best=0;
+const DB='https://wmcbxjguihpupvirkkna.supabase.co/rest/v1/classement',H={apikey:'sb_publishable_RlnCHPGjc4Wd7UyEkINFzQ_BlyqqzWw','Content-Type':'application/json'};
+let top=null,topErr='',mine=null,saved=false,busy=false,nom='';
+try{nom=localStorage.getItem('chemin-promesse-nom')||''}catch(e){}
+const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+async function loadTop(){
+  topErr='';
+  try{const r=await fetch(DB+'?select=id,nom,score,etapes&order=score.desc,cree_le.asc&limit=20',{headers:H});if(!r.ok)throw 0;top=await r.json()}
+  catch(e){top=null;topErr='Le classement est indisponible pour le moment.'}
+  if(mode==='top')render();
+}
+async function save(v){
+  v=v.trim().slice(0,20);if(!v||busy)return;nom=v;busy=true;topErr='';
+  try{localStorage.setItem('chemin-promesse-nom',v)}catch(e){}
+  try{
+    const r=await fetch(DB,{method:'POST',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({nom:v,score:S.sc,etapes:S.i})});
+    if(!r.ok)throw 0;const d=await r.json();mine=d[0]?d[0].id:null;saved=true;busy=false;showTop();
+  }catch(e){busy=false;topErr='Impossible d’enregistrer le score. Vérifiez la connexion et réessayez.';render()}
+}
+function showTop(){mode='top';top=null;render();loadTop()}
+function board(){
+  if(topErr)return '<p class="err">'+topErr+'</p>';
+  if(!top)return '<p class="muted">Chargement du classement…</p>';
+  if(!top.length)return '<p class="muted">Personne n’a encore enregistré de score. Soyez le premier !</p>';
+  return '<ol class="lb">'+top.map((r,n)=>'<li'+(r.id===mine?' class="me"':'')+'><span class="rk">'+(n+1)+'</span><span class="nm">'+esc(r.nom)+'<small>'+esc(r.etapes)+' étape'+(r.etapes>1?'s':'')+' sur 12</small></span><span class="pt">'+esc(r.score)+'</span></li>').join('')+'</ol>';
+}
 try{best=+localStorage.getItem('chemin-promesse-best')||0}catch(e){}
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -210,7 +246,7 @@ function stats(){
   const h=S?S.h:3;document.getElementById('hp').innerHTML=[0,1,2].map(k=>heart(k<h?'#e4572e':'#ffffff44')).join('');
 }
 
-function newGame(){S={i:0,h:3,sc:0,j:1,streak:0,used:ST.map(()=>[])};ask()}
+function newGame(){saved=false;mine=null;topErr='';S={i:0,h:3,sc:0,j:1,streak:0,used:ST.map(()=>[])};ask()}
 
 function ask(){
   const st=ST[S.i];let pool=st.q.map((_,k)=>k).filter(k=>!S.used[S.i].includes(k));
@@ -250,7 +286,12 @@ function render(){
     card.innerHTML='<h2>Prêt pour le voyage ?</h2><p>Avancez de la Création jusqu’à la Pentecôte. À chaque étape, une question pour connaisseurs de la Bible : la bonne réponse vous fait avancer, une erreur vous coûte une vie.</p>'+
     '<p class="muted">3 vies · 25 secondes par question · un joker 50/50 · bonus de rapidité et de série.</p>'+
     (best?'<p class="muted">Meilleur score sur cet appareil : <b>'+best+'</b></p>':'')+
-    '<div class="row"><button class="go" data-a="start" id="next">Commencer le voyage</button></div>';
+    '<div class="row"><button class="go" data-a="start" id="next">Commencer le voyage</button><button class="alt" data-a="top">Voir le classement</button></div>';
+    return;
+  }
+  if(mode==='top'){
+    card.innerHTML='<h2>Classement</h2><p class="muted">Les 20 meilleurs scores de tous les joueurs.</p>'+board()+
+    '<div class="row"><button class="go" data-a="start" id="next">'+(S?'Rejouer':'Jouer')+'</button><button class="alt" data-a="top">Actualiser</button></div>';
     return;
   }
   if(mode==='end'){
@@ -258,9 +299,10 @@ function render(){
     card.innerHTML='<h2>'+(win?'Vous êtes arrivé au bout du chemin !':'Le voyage s’arrête ici')+'</h2>'+
     '<p class="big">'+S.sc+'</p><p class="muted">points · '+S.i+' étape'+(S.i>1?'s':'')+' sur '+ST.length+' franchie'+(S.i>1?'s':'')+'</p>'+
     '<p>'+(win?'« J’ai combattu le bon combat, j’ai achevé la course, j’ai gardé la foi. » — 2 Timothée 4.7':'« Le juste tombe sept fois, et il se relève. » — Proverbes 24.16')+'</p>'+
-    '<p class="muted">Meilleur score : <b>'+best+'</b></p>'+
-    '<div class="row"><button class="go" data-a="start" id="next">Rejouer</button></div>';
-    document.getElementById('next').focus();return;
+    (S.sc>0&&!saved?'<form class="row" id="f"><input id="nom" maxlength="20" autocomplete="nickname" placeholder="Votre prénom" aria-label="Votre prénom pour le classement" value="'+esc(nom)+'"><button class="go"'+(busy?' disabled':'')+'>'+(busy?'Envoi…':'Enregistrer au classement')+'</button></form>':'')+
+    (topErr?'<p class="err">'+topErr+'</p>':'')+
+    '<div class="row"><button class="alt" data-a="start" id="next">Rejouer</button><button class="alt" data-a="top">Voir le classement</button></div>';
+    const i=document.getElementById('nom');(i||document.getElementById('next')).focus();return;
   }
   const q=S.q,fb=mode==='fb',k=fb&&S.res.ok?S.i-1:S.i;
   const opts=q.o.map((o,n)=>{
@@ -282,7 +324,9 @@ card.addEventListener('click',e=>{
   else if(b.dataset.a==='start')newGame();
   else if(b.dataset.a==='next')next();
   else if(b.dataset.a==='fifty')fifty();
+  else if(b.dataset.a==='top')showTop();
 });
+card.addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('nom');if(i)save(i.value)});
 document.addEventListener('keydown',e=>{
   if(mode!=='q')return;const n=L.indexOf(e.key.toUpperCase());
   if(n<0){const d='1234'.indexOf(e.key);if(d<0)return;if(!S.q.gone.includes(S.q.o[d]))answer(S.q.o[d]);return}
