@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Chemin de la Promesse</title>
-<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Trois niveaux de difficulté (facile, moyen, difficile), des vies, un chrono, des jokers 50/50, puis une explication et la référence biblique après chaque réponse. Classement commun des meilleurs scores, et mode en groupe : un organisateur projette un QR code, chacun rejoint avec son prénom et répond sur son téléphone aux mêmes questions au même moment. Style carte de voyage illustrée, bleu mer et sable.">
+<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Chaque partie compte 10 questions faciles, 10 moyennes et 10 difficiles, avec un chrono, des jokers 50/50, puis une explication et la référence biblique après chaque réponse. Classement commun des meilleurs scores, et mode en groupe : un organisateur projette un QR code, chacun rejoint avec son prénom et répond sur son téléphone aux mêmes questions au même moment. Style carte de voyage illustrée, bleu mer et sable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -136,10 +136,12 @@ difficile:{n:'Difficile',t:15,j:0,h:2,m:2,d:'Questions pour connaisseurs · 15 s
 const heart=c=>'<svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.6A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.6Z" fill="'+c+'" stroke="#fff" stroke-width="1.5"/></svg>';
 const L='ABCD';
 const map=document.getElementById('map'),card=document.getElementById('card');
-let S=null,mode='start',timer=null,lv='moyen',tlv='moyen';
+let S=null,mode='start',timer=null,lv='moyen',tlv='progressif';
+const ORD=['facile','moyen','difficile'],NS=30,PS=10;
+const sLv=i=>ORD[Math.min(2,Math.floor(i/PS))],sSt=i=>Math.min(11,Math.floor((i%PS)*12/PS)),sDone=i=>Math.floor(((i%PS)+1)*12/PS);
 const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-if(LV[store('chemin-promesse-niveau')])lv=store('chemin-promesse-niveau');tlv=lv;
-const bestOf=l=>+(store('chemin-promesse-best-'+l)||(l==='moyen'?store('chemin-promesse-best'):0)||0);
+if(LV[store('chemin-promesse-niveau')])lv=store('chemin-promesse-niveau');
+const bestOf=l=>+(store('chemin-promesse-best-'+l)||0);
 const DB='https://wmcbxjguihpupvirkkna.supabase.co/rest/v1/classement',H={apikey:'sb_publishable_RlnCHPGjc4Wd7UyEkINFzQ_BlyqqzWw','Content-Type':'application/json'};
 let top=null,topErr='',mine=null,saved=false,busy=false,nom=store('chemin-promesse-nom')||'';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -152,8 +154,8 @@ async function loadTop(){
 async function save(v){
   v=v.trim().slice(0,20);if(!v||busy)return;nom=v;busy=true;topErr='';store('chemin-promesse-nom',v);render();
   try{
-    const r=await fetch(DB,{method:'POST',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({nom:v,score:S.sc,etapes:S.i,niveau:S.lv})});
-    if(!r.ok)throw 0;const d=await r.json();mine=d[0]?d[0].id:null;saved=true;busy=false;tlv=S.lv;showTop();
+    const r=await fetch(DB,{method:'POST',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({nom:v,score:S.sc,etapes:S.good,niveau:'progressif'})});
+    if(!r.ok)throw 0;const d=await r.json();mine=d[0]?d[0].id:null;saved=true;busy=false;tlv='progressif';showTop();
   }catch(e){busy=false;topErr='Impossible d’enregistrer le score. Vérifiez la connexion et réessayez.';render()}
 }
 function showTop(){mode='top';top=null;render();loadTop()}
@@ -162,7 +164,7 @@ function board(){
   if(topErr)return '<p class="err">'+topErr+'</p>';
   if(!top)return '<p class="muted">Chargement du classement…</p>';
   if(!top.length)return '<p class="muted">Personne n’a encore enregistré de score à ce niveau. Soyez le premier !</p>';
-  return '<ol class="lb">'+top.map((r,n)=>'<li'+(r.id===mine?' class="me"':'')+'><span class="rk">'+(n+1)+'</span><span class="nm">'+esc(r.nom)+'<small>'+esc(r.etapes)+' étape'+(r.etapes>1?'s':'')+' sur 12</small></span><span class="pt">'+esc(r.score)+'</span></li>').join('')+'</ol>';
+  return '<ol class="lb">'+top.map((r,n)=>'<li'+(r.id===mine?' class="me"':'')+'><span class="rk">'+(n+1)+'</span><span class="nm">'+esc(r.nom)+'<small>'+(tlv==='progressif'?esc(r.etapes)+' bonne'+(r.etapes>1?'s':'')+' réponse'+(r.etapes>1?'s':'')+' sur 30':esc(r.etapes)+' étape'+(r.etapes>1?'s':'')+' sur 12')+'</small></span><span class="pt">'+esc(r.score)+'</span></li>').join('')+'</ol>';
 }
 
 const bankLv=(l,i)=>l==='facile'?EASY[i]:l==='difficile'&&HARD[i].length>=6?HARD[i]:ST[i].q;
@@ -194,7 +196,7 @@ function drawMap(){
 function paintMap(){
   let i=0,done=0,cur=false;
   if(mode==='live'&&LIVE&&LIVE.st){const t=LIVE.st;i=stn(t,Math.max(0,t.idx));done=t.etat==='fin'?P.length:t.idx<0?0:(t.etat==='reponse'||t.etat==='classement')?doneAt(t,t.idx):stn(t,t.idx);cur=t.etat==='question'}
-  else if(S&&mode!=='org'&&mode!=='join'){i=Math.min(S.i,P.length-1);done=S.i;cur=mode!=='start'&&S.i<P.length}
+  else if(S&&mode!=='org'&&mode!=='join'&&mode!=='start'){if(mode==='end'){i=P.length-1;done=P.length}else{i=sSt(S.i);done=mode==='fb'&&S.res&&S.res.ok?sDone(S.i):sSt(S.i);cur=mode==='q'}}
   P.forEach((_,k)=>{document.getElementById('s'+k).setAttribute('class','st '+(k<done?'done':k===i&&cur?'cur':'todo'))});
   const [x,y]=P[i];document.getElementById('tok').style.transform='translate('+x+'px,'+y+'px)';
 }
@@ -202,18 +204,16 @@ function paintMap(){
 function stats(){
   const hp=document.getElementById('hp'),sc=document.getElementById('sc');
   if(mode==='live'){sc.textContent=LIVE&&LIVE.role==='p'&&LIVE.st&&LIVE.st.moi?LIVE.st.moi.score:'–';hp.innerHTML='';return}
-  sc.textContent=S?S.sc:0;
-  const mh=S?LV[S.lv].h:LV[lv].h,h=S?S.h:mh;
-  hp.innerHTML=Array.from({length:mh},(_,k)=>heart(k<h?'#e4572e':'#ffffff44')).join('');
+  sc.textContent=S?S.sc:0;hp.innerHTML='';
 }
 
-const bank=k=>bankLv(S.lv,k);
-function newGame(){saved=false;mine=null;topErr='';const c=LV[lv];S={lv,i:0,h:c.h,sc:0,j:c.j,streak:0,used:ST.map(()=>[])};ask()}
+function newGame(){saved=false;mine=null;topErr='';S={lv:'facile',i:0,good:0,sc:0,j:2,streak:0,used:{}};ask()}
 
 function ask(){
-  const qs=bank(S.i);let pool=qs.map((_,k)=>k).filter(k=>!S.used[S.i].includes(k));
-  if(!pool.length){S.used[S.i]=[];pool=qs.map((_,k)=>k)}
-  const k=pool[Math.random()*pool.length|0];S.used[S.i].push(k);
+  S.lv=sLv(S.i);const st=sSt(S.i),key=S.lv+st,qs=bankLv(S.lv,st),u=S.used[key]||(S.used[key]=[]);
+  let pool=qs.map((_,k)=>k).filter(k=>!u.includes(k));
+  if(!pool.length){u.length=0;pool=qs.map((_,k)=>k)}
+  const k=pool[Math.random()*pool.length|0];u.push(k);
   const q=qs[k];S.q={t:q[0],ok:q[1],ref:q[5],x:q[6]||'',o:shuffle(q.slice(1,5)),gone:[]};
   S.t0=performance.now();S.res=null;mode='q';render();
   clearInterval(timer);timer=setInterval(tick,100);
@@ -226,14 +226,15 @@ function tick(){const l=left();const b=document.getElementById('tb');if(b)b.styl
 function answer(pick){
   if(mode!=='q')return;clearInterval(timer);
   const ok=pick===S.q.ok;let pts=0;
-  if(ok){S.streak++;pts=Math.round((100+Math.ceil(left()/1000)*10+(S.streak>2?50:0))*LV[S.lv].m);S.sc+=pts;S.i++}
-  else{S.h--;S.streak=0}
+  if(ok){S.streak++;pts=Math.round((100+Math.ceil(left()/1000)*10+(S.streak>2?50:0))*LV[S.lv].m);S.sc+=pts;S.good++}
+  else S.streak=0;
   S.res={ok,pick,pts};mode='fb';render();
   const c=document.getElementById('next');if(c)c.focus();
 }
 
 function next(){
-  if(S.h<=0||S.i>=ST.length){mode='end';if(S.sc>bestOf(S.lv))store('chemin-promesse-best-'+S.lv,S.sc);render()}
+  S.i++;
+  if(S.i>=NS){mode='end';if(S.sc>bestOf('progressif'))store('chemin-promesse-best-progressif',S.sc);render()}
   else ask();
 }
 
@@ -248,43 +249,42 @@ function render(){
   if(mode==='live'){renderLive();return}
   if(mode==='org'||mode==='join'){renderForm();return}
   if(mode==='start'){
-    const b=bestOf(lv);
-    card.innerHTML='<h2>Prêt pour le voyage ?</h2><p>Avancez de la Création jusqu’à la Pentecôte. À chaque étape, une question sur la Bible : la bonne réponse vous fait avancer, une erreur vous coûte une vie.</p>'+
-    '<p><b>Choisissez votre niveau</b></p>'+tabs(lv,'lv')+
-    '<p class="muted">'+LV[lv].d+'.</p>'+
-    (b?'<p class="muted">Votre meilleur score en '+LV[lv].n.toLowerCase()+' : <b>'+b+'</b></p>':'')+
+    const b=bestOf('progressif');
+    card.innerHTML='<h2>Prêt pour le voyage ?</h2><p>Parcourez trois fois le chemin, de la Création jusqu’à la Pentecôte : <b>10 questions faciles</b>, puis <b>10 moyennes</b>, puis <b>10 difficiles</b>. Une erreur ne vous arrête pas : elle rapporte simplement 0 point.</p>'+
+    '<p class="muted">Facile : 30 s par question · Moyen : 25 s, points ×1,5 · Difficile : 15 s, points ×2 · 2 jokers 50/50 pour toute la partie.</p>'+
+    (b?'<p class="muted">Votre meilleur score : <b>'+b+'</b></p>':'')+
     (QOK?'':'<p class="'+(QERR?'err':'muted')+'">'+(QERR||'Chargement des questions…')+'</p>')+'<div class="row"><button class="go" data-a="start" id="next"'+(QOK?'':' disabled')+'>Commencer le voyage</button><button class="alt" data-a="top">Voir le classement</button></div>'+
     '<div class="grp"><p><b>Jouer en groupe</b> : tout le monde répond aux mêmes questions, au même moment, sur son téléphone.</p><div class="row"><button class="alt" data-a="join">Rejoindre une partie</button><button class="alt" data-a="org">Organiser une partie</button>'+
     (store('chemin-hote')?'<button class="alt" data-a="resume">Reprendre ma partie</button>':'')+'</div></div>';
     return;
   }
   if(mode==='top'){
-    card.innerHTML='<h2>Classement</h2>'+tabs(tlv,'tl')+'<p class="muted">Les 20 meilleurs scores en '+LV[tlv].n.toLowerCase()+'.</p>'+board()+
+    card.innerHTML='<h2>Classement</h2><p class="muted">Les 20 meilleurs scores sur la partie complète (30 questions).</p>'+board()+
     '<div class="row"><button class="go" data-a="home" id="next">'+(S?'Rejouer':'Jouer')+'</button><button class="alt" data-tl="'+tlv+'">Actualiser</button></div>';
     return;
   }
   if(mode==='end'){
-    const win=S.i>=ST.length;
-    card.innerHTML='<h2>'+(win?'Vous êtes arrivé au bout du chemin !':'Le voyage s’arrête ici')+'</h2>'+
-    '<p class="big">'+S.sc+'</p><p class="muted">points · niveau '+LV[S.lv].n.toLowerCase()+' · '+S.i+' étape'+(S.i>1?'s':'')+' sur '+ST.length+' franchie'+(S.i>1?'s':'')+'</p>'+
+    const win=S.good>=NS/2;
+    card.innerHTML='<h2>Vous êtes arrivé au bout du chemin !</h2>'+
+    '<p class="big">'+S.sc+'</p><p class="muted">points · '+S.good+' bonne'+(S.good>1?'s':'')+' réponse'+(S.good>1?'s':'')+' sur '+NS+'</p>'+
     '<p>'+(win?'« J’ai combattu le bon combat, j’ai achevé la course, j’ai gardé la foi. » — 2 Timothée 4.7':'« Le juste tombe sept fois, et il se relève. » — Proverbes 24.16')+'</p>'+
     (S.sc>0&&!saved?'<form class="row" id="f"><input id="nom" maxlength="20" autocomplete="nickname" placeholder="Votre prénom" aria-label="Votre prénom pour le classement" value="'+esc(nom)+'"><button class="go"'+(busy?' disabled':'')+'>'+(busy?'Envoi…':'Enregistrer au classement')+'</button></form>':'')+
     (topErr?'<p class="err">'+topErr+'</p>':'')+
-    '<div class="row"><button class="alt" data-a="start" id="next">Rejouer</button><button class="alt" data-a="home">Changer de niveau</button><button class="alt" data-a="top">Voir le classement</button></div>';
+    '<div class="row"><button class="alt" data-a="start" id="next">Rejouer</button><button class="alt" data-a="top">Voir le classement</button></div>';
     const i=document.getElementById('nom');(i||document.getElementById('next')).focus();return;
   }
-  const q=S.q,fb=mode==='fb',k=fb&&S.res.ok?S.i-1:S.i;
+  const q=S.q,fb=mode==='fb',k=sSt(S.i),last=S.i>=NS-1,chg=!last&&sLv(S.i+1)!==S.lv;
   const opts=q.o.map((o,n)=>{
     let c='opt';if(fb){if(o===q.ok)c+=' good';else if(o===S.res.pick)c+=' bad'}else if(q.gone.includes(o))c+=' gone';
     return '<button class="'+c+'" data-o="'+n+'"'+(fb?' disabled':'')+'><kbd>'+L[n]+'</kbd><span>'+o+'</span></button>'}).join('');
-  card.innerHTML='<div class="step"><span>Étape '+(k+1)+' sur '+ST.length+' · '+LV[S.lv].n+'</span><span>'+(fb?'':'<span id="tl">'+Math.ceil(left()/1000)+' s</span>')+'</span></div>'+
+  card.innerHTML='<div class="step"><span>Question '+(S.i+1)+' sur '+NS+' · '+LV[S.lv].n+'</span><span>'+(fb?'':'<span id="tl">'+Math.ceil(left()/1000)+' s</span>')+'</span></div>'+
     '<h2>'+ST[k].n+'</h2>'+
     (fb?'':'<div class="bar"><i id="tb" style="width:'+(left()/dur()*100)+'%"></i></div>')+
     '<p class="q">'+q.t+'</p><div class="opts">'+opts+'</div>'+
     (fb?'<div class="fb '+(S.res.ok?'y':'n')+'"><b>'+(S.res.ok?'Bonne réponse ! +'+S.res.pts:S.res.pick===null?'Temps écoulé…':'Pas tout à fait…')+'</b>'+
-      (S.res.ok?(S.streak>2?'Série de '+S.streak+' : bonus de série. ':''):'La réponse était : '+q.ok+'. Une autre question vous attend à cette étape. ')+
-      (q.x?'<p style="margin-top:6px">'+q.x+'</p>':'')+'<span class="ref">Lire : '+q.ref+'</span></div><div class="row"><button class="go" data-a="next" id="next">'+(S.h<=0||S.i>=ST.length?'Voir le résultat':'Continuer')+'</button></div>'
-    :'<div class="row">'+(LV[S.lv].j?'<button class="alt" data-a="fifty"'+(S.j&&!q.gone.length?'':' disabled')+'>Joker 50/50 ('+S.j+')</button>':'')+'<span class="muted">Touches A, B, C, D</span></div>');
+      (S.res.ok?(S.streak>2?'Série de '+S.streak+' : bonus de série. ':''):'La réponse était : '+q.ok+'. ')+
+      (q.x?'<p style="margin-top:6px">'+q.x+'</p>':'')+'<span class="ref">Lire : '+q.ref+'</span></div><div class="row"><button class="go" data-a="next" id="next">'+(last?'Voir le résultat':chg?'Passer au niveau '+LV[sLv(S.i+1)].n:'Continuer')+'</button></div>'
+    :'<div class="row">'+(S.j||q.gone.length?'<button class="alt" data-a="fifty"'+(S.j&&!q.gone.length?'':' disabled')+'>Joker 50/50 ('+S.j+')</button>':'')+'<span class="muted">Touches A, B, C, D</span></div>');
 }
 
 const API='https://wmcbxjguihpupvirkkna.supabase.co/rest/v1';
@@ -300,8 +300,8 @@ const tot=s=>s.total||12,per=s=>s.niveau==='progressif'?tot(s)/3:tot(s);
 const stn=(s,i)=>Math.min(P.length-1,Math.floor((i%per(s))*P.length/per(s))),doneAt=(s,i)=>Math.floor(((i%per(s))+1)*P.length/per(s));
 const qlv=(s,i)=>s.niveau==='progressif'?['facile','moyen','difficile'][Math.min(2,Math.floor(i/per(s)))]:s.niveau;
 const lvName=k=>k==='progressif'?'3 niveaux':LV[k].n;
-let olv=LV[lv]?lv:'moyen';
-let nq=12;
+let olv='progressif';
+let nq=30;
 
 const joinUrl=c=>location.origin+location.pathname+'?partie='+c;
 const fmtCode=c=>String(c).slice(0,3)+' '+String(c).slice(3);
@@ -396,7 +396,7 @@ function renderForm(){
   if(mode==='org'){
     card.innerHTML='<h2>Organiser une partie</h2><p>Projetez cet écran : les joueurs scannent le QR code, entrent leur prénom et attendent. Quand tout le monde est là, vous lancez la partie, et chacun répond à la même question au même moment sur son téléphone.</p>'+
     '<form id="fo" class="grid">'+
-    '<p><b>Niveau des questions</b></p><div class="lvs" role="group" aria-label="Niveau">'+['facile','moyen','difficile','progressif'].map(k=>'<button type="button" class="lvb'+(k===olv?' on':'')+'" aria-pressed="'+(k===olv)+'" data-olv="'+k+'">'+(k==='progressif'?'Les 3 niveaux':LV[k].n)+'</button>').join('')+'</div><p class="muted">'+lvTxt(olv)+'.</p><p><b>Nombre de questions</b></p><div class="lvs" role="group" aria-label="Nombre de questions">'+[12,24,36].map(n=>'<button type="button" class="lvb'+(n===nq?' on':'')+'" aria-pressed="'+(n===nq)+'" data-nq="'+n+'">'+n+'</button>').join('')+'</div><p class="muted">'+(olv==='progressif'?'Le chemin est parcouru une fois à chaque niveau, '+(nq/3)+' questions par niveau':(nq/12)+' question'+(nq>12?'s':'')+' par étape du chemin')+' · environ '+Math.round(nq*(olvT(olv)+25)/60)+' minutes.</p>'+e+
+    '<p><b>30 questions</b> : 10 faciles (30 s), puis 10 moyennes (25 s), puis 10 difficiles (15 s). Le chemin est parcouru une fois à chaque niveau · environ '+Math.round(nq*(olvT(olv)+25)/60)+' minutes.</p>'+e+
     (QOK?'':'<p class="muted">'+(QERR||'Chargement des questions…')+'</p>')+'<div class="row"><button class="go"'+(fbusy||!QOK?' disabled':'')+'>'+(fbusy?'Création…':'Créer la partie')+'</button><button type="button" class="alt" data-a="home">Retour</button></div></form>';
   }else{
     card.innerHTML='<h2>Rejoindre une partie</h2><p>Entrez votre prénom, puis attendez que l’organisateur lance la partie.</p>'+
@@ -489,7 +489,7 @@ card.addEventListener('click',e=>{
   else if(b.dataset.a==='home'){S=null;ferr='';mode='start';try{history.replaceState(null,'',location.pathname)}catch(x){}render()}
   else if(b.dataset.a==='next')next();
   else if(b.dataset.a==='fifty')fifty();
-  else if(b.dataset.a==='top'){if(S)tlv=S.lv;showTop()}
+  else if(b.dataset.a==='top'){tlv='progressif';showTop()}
 });
 card.addEventListener('submit',e=>{e.preventDefault();const f=e.target.id;if(f==='fo')orgCreate();else if(f==='fj')playerJoin();else{const i=document.getElementById('nom');if(i)save(i.value)}});
 card.addEventListener('input',e=>{const t=e.target;if(t.id==='mdp')fv.mdp=t.value;else if(t.id==='jc')fv.code=t.value;else if(t.id==='jn')fv.nom=t.value});
