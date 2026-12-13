@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Le Chemin de la Promesse</title>
-<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Trois vies, un chrono, un joker 50/50, puis une explication et la référence biblique après chaque réponse. Classement commun des meilleurs scores. Style carte de voyage illustrée, bleu mer et sable.">
+<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Trois niveaux de difficulté (facile, moyen, difficile), des vies, un chrono, des jokers 50/50, puis une explication et la référence biblique après chaque réponse. Classement commun des meilleurs scores. Style carte de voyage illustrée, bleu mer et sable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -73,6 +73,9 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 form.row input{flex:1 1 180px;font:16px Nunito,sans-serif;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
 form.row input:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .err{color:var(--acc);font-weight:700}
+.lvs{display:flex;gap:6px;flex-wrap:wrap}
+.lvb{flex:1 1 90px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:800;padding:0 12px}
+.lvb.on{background:var(--acc);border-color:var(--acc);color:#fff}
 p{margin:0}
 @media(prefers-reduced-motion:reduce){#tok{transition:none}.st.cur .ring{animation:none}}
 </style>
@@ -285,36 +288,106 @@ const IC=[
 '<path d="M-22 14q4-26 22-26t22 26Z" fill="#9c8e78"/><circle cx="-3" cy="5" r="7" fill="#2b2118"/><circle cx="13" cy="8" r="7" fill="#c9bca4" stroke="#6e6353"/>',
 '<path d="M0-18C11-5 13 4 7 12 3 17-3 17-7 12-13 4-7-5 0-18Z" fill="#e4572e"/><path d="M0-4C5 2 5 7 2 11-1 13-3 10-3 7-3 3-1 0 0-4Z" fill="#f2b134"/>'
 ];
+const EASY=[
+[['En combien de jours Dieu fit-il les cieux et la terre, avant de se reposer ?','Six','Sept','Trois','Quarante','Exode 20.11'],
+['Comment s’appelle le jardin où Dieu plaça l’homme ?','Éden','Gethsémané','Goshen','Canaan','Genèse 2.8'],
+['Quel animal poussa Ève à manger du fruit défendu ?','Le serpent','Le lion','Le corbeau','Le scorpion','Genèse 3.1-6'],
+['Quels sont les deux premiers fils d’Adam et Ève ?','Caïn et Abel','Jacob et Ésaü','Sem et Japhet','Moïse et Aaron','Genèse 4.1-2'],
+['Quel fut le premier homme créé par Dieu ?','Adam','Noé','Abraham','Seth','Genèse 2.7']],
+[['Pendant combien de jours et de nuits la pluie tomba-t-elle sur la terre ?','Quarante','Sept','Cent','Douze','Genèse 7.12'],
+['Quel oiseau revint vers Noé avec une feuille d’olivier ?','La colombe','Le corbeau','L’aigle','Le passereau','Genèse 8.11'],
+['Quel signe Dieu donna-t-il comme alliance après le déluge ?','L’arc-en-ciel','Une étoile','Une colonne de feu','Un olivier','Genèse 9.13'],
+['Sur quelles montagnes l’arche s’arrêta-t-elle ?','Ararat','Sinaï','Carmel','Hermon','Genèse 8.4'],
+['Qui construisit l’arche ?','Noé','Moïse','Abraham','Adam','Genèse 6.13-14']],
+[['Quel fils Dieu promit-il à Abraham et Sara ?','Isaac','Ismaël','Jacob','Joseph','Genèse 21.1-3'],
+['Quel était le nom d’Abraham avant que Dieu le change ?','Abram','Abel','Aram','Abner','Genèse 17.5'],
+['Quel nouveau nom Dieu donna-t-il à Jacob ?','Israël','Juda','Benjamin','Abraham','Genèse 32.28'],
+['Que reçut Joseph de son père, qui rendit ses frères jaloux ?','Une tunique de plusieurs couleurs','Un anneau d’or','Une épée','Un troupeau','Genèse 37.3-4'],
+['Combien de frères avait Joseph ?','Onze','Sept','Douze','Dix','Genèse 35.22-26']],
+[['Où la mère de Moïse cacha-t-elle son bébé ?','Dans une caisse de jonc au bord du fleuve','Dans une grotte','Dans le palais du pharaon','Dans un puits','Exode 2.3'],
+['Combien de plaies frappèrent l’Égypte ?','Dix','Sept','Douze','Trois','Exode 7 à 12'],
+['Comment s’appelait le frère de Moïse ?','Aaron','Josué','Caleb','Lévi','Exode 4.14'],
+['Comment Dieu apparut-il à Moïse au mont Horeb ?','Dans un buisson ardent','Dans un rêve','Sur un char de feu','Dans une tempête','Exode 3.2'],
+['Quelle mer Dieu ouvrit-il devant Israël ?','La mer Rouge','La mer Morte','La mer de Galilée','La Méditerranée','Exode 14.21-22']],
+[['Quelle nourriture Dieu fit-il tomber du ciel dans le désert ?','La manne','Des figues','Du miel sauvage','Des pains d’orge','Exode 16.15'],
+['Combien d’années Israël erra-t-il dans le désert ?','Quarante','Sept','Douze','Soixante-dix','Nombres 14.33'],
+['Quelle idole le peuple fabriqua-t-il au pied du Sinaï ?','Un veau d’or','Un serpent d’airain','Une statue de Baal','Un aigle d’argent','Exode 32.4'],
+['Sur quoi les dix commandements furent-ils écrits ?','Deux tables de pierre','Un rouleau de papyrus','Des tablettes d’argile','Le mur du temple','Exode 31.18'],
+['Combien de commandements Dieu donna-t-il sur le Sinaï ?','Dix','Sept','Douze','Quarante','Exode 34.28']],
+[['Combien de fois fit-on le tour de Jéricho le septième jour ?','Sept fois','Une fois','Trois fois','Douze fois','Josué 6.15'],
+['Qui cacha les espions d’Israël à Jéricho ?','Rahab','Ruth','Débora','Esther','Josué 2.1-6'],
+['D’où venait la force de Samson ?','De sa chevelure','De son épée','D’une bague','De son bouclier','Juges 16.17'],
+['Qui succéda à Moïse pour conduire Israël ?','Josué','Aaron','Caleb','Samuel','Josué 1.1-2'],
+['Quel fleuve Israël traversa-t-il pour entrer en Canaan ?','Le Jourdain','Le Nil','L’Euphrate','Le Tigre','Josué 3.17']],
+[['Avec quoi David vainquit-il Goliath ?','Une fronde et une pierre','Une lance','Un arc','L’épée de Saül','1 Samuel 17.49'],
+['Qui fut le premier roi d’Israël ?','Saül','David','Salomon','Samuel','1 Samuel 10.1'],
+['Quel roi demanda à Dieu la sagesse ?','Salomon','Absalom','Roboam','Josias','1 Rois 3.9-12'],
+['Quel prophète oignit le jeune David ?','Samuel','Nathan','Élie','Aaron','1 Samuel 16.13'],
+['Quel métier David exerçait-il avant d’être roi ?','Berger','Pêcheur','Charpentier','Soldat','1 Samuel 16.11']],
+[['Quel prophète fut enlevé au ciel dans un tourbillon, avec un char de feu ?','Élie','Élisée','Ésaïe','Jérémie','2 Rois 2.11'],
+['Où Daniel fut-il jeté pour avoir prié son Dieu ?','Dans la fosse aux lions','Dans une fournaise','Dans la mer','Dans une prison romaine','Daniel 6.16'],
+['Vers quelle ville Dieu envoya-t-il Jonas ?','Ninive','Babylone','Jérusalem','Tarsis','Jonas 1.2'],
+['Combien de jours Jonas resta-t-il dans le ventre du poisson ?','Trois','Sept','Quarante','Un seul','Jonas 1.17'],
+['Où furent jetés les trois compagnons de Daniel ?','Dans une fournaise ardente','Dans la fosse aux lions','Dans une citerne','Dans le fleuve','Daniel 3.20-21']],
+[['Dans quelle ville Jésus est-il né ?','Bethléem','Nazareth','Jérusalem','Capernaüm','Luc 2.4-7'],
+['Quel ange annonça à Marie qu’elle aurait un fils ?','Gabriel','Michel','Raphaël','Uriel','Luc 1.26-31'],
+['Quels présents les mages offrirent-ils à l’enfant ?','De l’or, de l’encens et de la myrrhe','Du pain, du vin et de l’huile','Des agneaux','Des étoffes de pourpre','Matthieu 2.11'],
+['Quel roi chercha à faire périr l’enfant ?','Hérode','César Auguste','Pilate','Néron','Matthieu 2.16'],
+['Où l’enfant Jésus fut-il couché à sa naissance ?','Dans une crèche','Dans un berceau d’or','Dans le temple','Dans une barque','Luc 2.7']],
+[['Quel fut le premier miracle de Jésus, à Cana ?','Changer l’eau en vin','Marcher sur l’eau','Guérir un aveugle','Calmer la tempête','Jean 2.11'],
+['Qui baptisa Jésus dans le Jourdain ?','Jean-Baptiste','Pierre','Élie','Nicodème','Matthieu 3.13'],
+['Avec quoi Jésus nourrit-il cinq mille hommes ?','Cinq pains et deux poissons','Sept pains','Douze pains et un poisson','Trois pains et trois poissons','Matthieu 14.17-21'],
+['Quel disciple marcha sur l’eau vers Jésus ?','Pierre','Jean','Thomas','André','Matthieu 14.29'],
+['Combien d’apôtres Jésus choisit-il ?','Douze','Sept','Dix','Soixante-dix','Luc 6.13'],
+['Dans la parabole, que gardait le fils prodigue quand il revint à lui ?','Des pourceaux','Des brebis','Des chameaux','Des chèvres','Luc 15.15']],
+[['Pour combien de pièces d’argent Judas livra-t-il Jésus ?','Trente','Dix','Cent','Quarante','Matthieu 26.15'],
+['Combien de fois Pierre renia-t-il Jésus ?','Trois fois','Une fois','Sept fois','Deux fois','Matthieu 26.75'],
+['Quel gouverneur romain livra Jésus pour être crucifié ?','Ponce Pilate','Hérode','Caïphe','Félix','Matthieu 27.2, 26'],
+['Qui vint la première au tombeau vide selon Jean ?','Marie de Magdala','Marthe','Salomé','Élisabeth','Jean 20.1'],
+['Jésus ressuscita…','Le troisième jour','Le septième jour','Le deuxième jour','Le quarantième jour','Luc 24.7']],
+[['Quel jour le Saint-Esprit descendit-il sur les disciples ?','La Pentecôte','La Pâque','La fête des Tabernacles','Pourim','Actes 2.1-4'],
+['Sur le chemin de quelle ville Saul rencontra-t-il Jésus ?','Damas','Jéricho','Emmaüs','Rome','Actes 9.3'],
+['Qui fut le premier martyr de l’Église ?','Étienne','Jacques','Paul','Philippe','Actes 7.59'],
+['Quel est le dernier livre de la Bible ?','L’Apocalypse','Jude','Malachie','Les Actes','Apocalypse 1.1'],
+['Sous quelle forme le Saint-Esprit apparut-il à la Pentecôte ?','Des langues de feu','Une colombe','Une nuée','Un arc-en-ciel','Actes 2.3']]
+];
+
+const LV={
+facile:{n:'Facile',t:30,j:2,h:3,m:1,d:'Questions connues · 30 s · 2 jokers · 3 vies'},
+moyen:{n:'Moyen',t:25,j:1,h:3,m:1.5,d:'Questions pour connaisseurs · 25 s · 1 joker · 3 vies · points ×1,5'},
+difficile:{n:'Difficile',t:15,j:0,h:2,m:2,d:'Questions pour connaisseurs · 15 s · aucun joker · 2 vies · points ×2'}
+};
 const heart=c=>'<svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.6A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.6Z" fill="'+c+'" stroke="#fff" stroke-width="1.5"/></svg>';
 const L='ABCD';
 const map=document.getElementById('map'),card=document.getElementById('card');
-let S=null,mode='start',timer=null,best=0;
+let S=null,mode='start',timer=null,lv='moyen',tlv='moyen';
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+if(LV[store('chemin-promesse-niveau')])lv=store('chemin-promesse-niveau');tlv=lv;
+const bestOf=l=>+(store('chemin-promesse-best-'+l)||(l==='moyen'?store('chemin-promesse-best'):0)||0);
 const DB='https://wmcbxjguihpupvirkkna.supabase.co/rest/v1/classement',H={apikey:'sb_publishable_RlnCHPGjc4Wd7UyEkINFzQ_BlyqqzWw','Content-Type':'application/json'};
-let top=null,topErr='',mine=null,saved=false,busy=false,nom='';
-try{nom=localStorage.getItem('chemin-promesse-nom')||''}catch(e){}
+let top=null,topErr='',mine=null,saved=false,busy=false,nom=store('chemin-promesse-nom')||'';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function loadTop(){
-  topErr='';
-  try{const r=await fetch(DB+'?select=id,nom,score,etapes&order=score.desc,cree_le.asc&limit=20',{headers:H});if(!r.ok)throw 0;top=await r.json()}
+  topErr='';const want=tlv;
+  try{const r=await fetch(DB+'?select=id,nom,score,etapes&niveau=eq.'+want+'&order=score.desc,cree_le.asc&limit=20',{headers:H});if(!r.ok)throw 0;const d=await r.json();if(want!==tlv)return;top=d}
   catch(e){top=null;topErr='Le classement est indisponible pour le moment.'}
   if(mode==='top')render();
 }
 async function save(v){
-  v=v.trim().slice(0,20);if(!v||busy)return;nom=v;busy=true;topErr='';
-  try{localStorage.setItem('chemin-promesse-nom',v)}catch(e){}
+  v=v.trim().slice(0,20);if(!v||busy)return;nom=v;busy=true;topErr='';store('chemin-promesse-nom',v);render();
   try{
-    const r=await fetch(DB,{method:'POST',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({nom:v,score:S.sc,etapes:S.i})});
-    if(!r.ok)throw 0;const d=await r.json();mine=d[0]?d[0].id:null;saved=true;busy=false;showTop();
+    const r=await fetch(DB,{method:'POST',headers:Object.assign({Prefer:'return=representation'},H),body:JSON.stringify({nom:v,score:S.sc,etapes:S.i,niveau:S.lv})});
+    if(!r.ok)throw 0;const d=await r.json();mine=d[0]?d[0].id:null;saved=true;busy=false;tlv=S.lv;showTop();
   }catch(e){busy=false;topErr='Impossible d’enregistrer le score. Vérifiez la connexion et réessayez.';render()}
 }
 function showTop(){mode='top';top=null;render();loadTop()}
+const tabs=(cur,act)=>'<div class="lvs" role="group" aria-label="Niveau">'+Object.keys(LV).map(k=>'<button class="lvb'+(k===cur?' on':'')+'" aria-pressed="'+(k===cur)+'" data-'+act+'="'+k+'">'+LV[k].n+'</button>').join('')+'</div>';
 function board(){
   if(topErr)return '<p class="err">'+topErr+'</p>';
   if(!top)return '<p class="muted">Chargement du classement…</p>';
-  if(!top.length)return '<p class="muted">Personne n’a encore enregistré de score. Soyez le premier !</p>';
+  if(!top.length)return '<p class="muted">Personne n’a encore enregistré de score à ce niveau. Soyez le premier !</p>';
   return '<ol class="lb">'+top.map((r,n)=>'<li'+(r.id===mine?' class="me"':'')+'><span class="rk">'+(n+1)+'</span><span class="nm">'+esc(r.nom)+'<small>'+esc(r.etapes)+' étape'+(r.etapes>1?'s':'')+' sur 12</small></span><span class="pt">'+esc(r.score)+'</span></li>').join('')+'</ol>';
 }
-try{best=+localStorage.getItem('chemin-promesse-best')||0}catch(e){}
 
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 
@@ -338,88 +411,95 @@ function paintMap(){
 
 function stats(){
   document.getElementById('sc').textContent=S?S.sc:0;
-  const h=S?S.h:3;document.getElementById('hp').innerHTML=[0,1,2].map(k=>heart(k<h?'#e4572e':'#ffffff44')).join('');
+  const mh=S?LV[S.lv].h:LV[lv].h,h=S?S.h:mh;
+  document.getElementById('hp').innerHTML=Array.from({length:mh},(_,k)=>heart(k<h?'#e4572e':'#ffffff44')).join('');
 }
 
-function newGame(){saved=false;mine=null;topErr='';S={i:0,h:3,sc:0,j:1,streak:0,used:ST.map(()=>[])};ask()}
+const bank=k=>S.lv==='facile'?EASY[k]:ST[k].q;
+function newGame(){saved=false;mine=null;topErr='';const c=LV[lv];S={lv,i:0,h:c.h,sc:0,j:c.j,streak:0,used:ST.map(()=>[])};ask()}
 
 function ask(){
-  const st=ST[S.i];let pool=st.q.map((_,k)=>k).filter(k=>!S.used[S.i].includes(k));
-  if(!pool.length){S.used[S.i]=[];pool=st.q.map((_,k)=>k)}
+  const qs=bank(S.i);let pool=qs.map((_,k)=>k).filter(k=>!S.used[S.i].includes(k));
+  if(!pool.length){S.used[S.i]=[];pool=qs.map((_,k)=>k)}
   const k=pool[Math.random()*pool.length|0];S.used[S.i].push(k);
-  const q=st.q[k];S.q={t:q[0],ok:q[1],ref:q[5],x:q[6],o:shuffle(q.slice(1,5)),gone:[]};
+  const q=qs[k];S.q={t:q[0],ok:q[1],ref:q[5],x:q[6]||'',o:shuffle(q.slice(1,5)),gone:[]};
   S.t0=performance.now();S.res=null;mode='q';render();
   clearInterval(timer);timer=setInterval(tick,100);
 }
 
-const DUR=25000;
-function left(){return Math.max(0,DUR-(performance.now()-S.t0))}
-function tick(){const l=left();const b=document.getElementById('tb');if(b)b.style.width=(l/DUR*100)+'%';const t=document.getElementById('tl');if(t)t.textContent=Math.ceil(l/1000)+' s';if(l<=0)answer(null)}
+const dur=()=>LV[S.lv].t*1000;
+function left(){return Math.max(0,dur()-(performance.now()-S.t0))}
+function tick(){const l=left();const b=document.getElementById('tb');if(b)b.style.width=(l/dur()*100)+'%';const t=document.getElementById('tl');if(t)t.textContent=Math.ceil(l/1000)+' s';if(l<=0)answer(null)}
 
 function answer(pick){
   if(mode!=='q')return;clearInterval(timer);
   const ok=pick===S.q.ok;let pts=0;
-  if(ok){S.streak++;pts=100+Math.ceil(left()/1000)*10+(S.streak>2?50:0);S.sc+=pts;S.i++}
+  if(ok){S.streak++;pts=Math.round((100+Math.ceil(left()/1000)*10+(S.streak>2?50:0))*LV[S.lv].m);S.sc+=pts;S.i++}
   else{S.h--;S.streak=0}
   S.res={ok,pick,pts};mode='fb';render();
   const c=document.getElementById('next');if(c)c.focus();
 }
 
 function next(){
-  if(S.h<=0||S.i>=ST.length){mode='end';if(S.sc>best){best=S.sc;try{localStorage.setItem('chemin-promesse-best',best)}catch(e){}}render()}
+  if(S.h<=0||S.i>=ST.length){mode='end';if(S.sc>bestOf(S.lv))store('chemin-promesse-best-'+S.lv,S.sc);render()}
   else ask();
 }
 
 function fifty(){
-  if(mode!=='q'||!S.j)return;S.j=0;
+  if(mode!=='q'||!S.j||S.q.gone.length)return;S.j--;
   S.q.gone=shuffle(S.q.o.filter(o=>o!==S.q.ok)).slice(0,2);render();
 }
 
 function render(){
   stats();paintMap();
   if(mode==='start'){
-    card.innerHTML='<h2>Prêt pour le voyage ?</h2><p>Avancez de la Création jusqu’à la Pentecôte. À chaque étape, une question pour connaisseurs de la Bible : la bonne réponse vous fait avancer, une erreur vous coûte une vie.</p>'+
-    '<p class="muted">3 vies · 25 secondes par question · un joker 50/50 · bonus de rapidité et de série.</p>'+
-    (best?'<p class="muted">Meilleur score sur cet appareil : <b>'+best+'</b></p>':'')+
+    const b=bestOf(lv);
+    card.innerHTML='<h2>Prêt pour le voyage ?</h2><p>Avancez de la Création jusqu’à la Pentecôte. À chaque étape, une question sur la Bible : la bonne réponse vous fait avancer, une erreur vous coûte une vie.</p>'+
+    '<p><b>Choisissez votre niveau</b></p>'+tabs(lv,'lv')+
+    '<p class="muted">'+LV[lv].d+'.</p>'+
+    (b?'<p class="muted">Votre meilleur score en '+LV[lv].n.toLowerCase()+' : <b>'+b+'</b></p>':'')+
     '<div class="row"><button class="go" data-a="start" id="next">Commencer le voyage</button><button class="alt" data-a="top">Voir le classement</button></div>';
     return;
   }
   if(mode==='top'){
-    card.innerHTML='<h2>Classement</h2><p class="muted">Les 20 meilleurs scores de tous les joueurs.</p>'+board()+
-    '<div class="row"><button class="go" data-a="start" id="next">'+(S?'Rejouer':'Jouer')+'</button><button class="alt" data-a="top">Actualiser</button></div>';
+    card.innerHTML='<h2>Classement</h2>'+tabs(tlv,'tl')+'<p class="muted">Les 20 meilleurs scores en '+LV[tlv].n.toLowerCase()+'.</p>'+board()+
+    '<div class="row"><button class="go" data-a="home" id="next">'+(S?'Rejouer':'Jouer')+'</button><button class="alt" data-tl="'+tlv+'">Actualiser</button></div>';
     return;
   }
   if(mode==='end'){
     const win=S.i>=ST.length;
     card.innerHTML='<h2>'+(win?'Vous êtes arrivé au bout du chemin !':'Le voyage s’arrête ici')+'</h2>'+
-    '<p class="big">'+S.sc+'</p><p class="muted">points · '+S.i+' étape'+(S.i>1?'s':'')+' sur '+ST.length+' franchie'+(S.i>1?'s':'')+'</p>'+
+    '<p class="big">'+S.sc+'</p><p class="muted">points · niveau '+LV[S.lv].n.toLowerCase()+' · '+S.i+' étape'+(S.i>1?'s':'')+' sur '+ST.length+' franchie'+(S.i>1?'s':'')+'</p>'+
     '<p>'+(win?'« J’ai combattu le bon combat, j’ai achevé la course, j’ai gardé la foi. » — 2 Timothée 4.7':'« Le juste tombe sept fois, et il se relève. » — Proverbes 24.16')+'</p>'+
     (S.sc>0&&!saved?'<form class="row" id="f"><input id="nom" maxlength="20" autocomplete="nickname" placeholder="Votre prénom" aria-label="Votre prénom pour le classement" value="'+esc(nom)+'"><button class="go"'+(busy?' disabled':'')+'>'+(busy?'Envoi…':'Enregistrer au classement')+'</button></form>':'')+
     (topErr?'<p class="err">'+topErr+'</p>':'')+
-    '<div class="row"><button class="alt" data-a="start" id="next">Rejouer</button><button class="alt" data-a="top">Voir le classement</button></div>';
+    '<div class="row"><button class="alt" data-a="start" id="next">Rejouer</button><button class="alt" data-a="home">Changer de niveau</button><button class="alt" data-a="top">Voir le classement</button></div>';
     const i=document.getElementById('nom');(i||document.getElementById('next')).focus();return;
   }
   const q=S.q,fb=mode==='fb',k=fb&&S.res.ok?S.i-1:S.i;
   const opts=q.o.map((o,n)=>{
     let c='opt';if(fb){if(o===q.ok)c+=' good';else if(o===S.res.pick)c+=' bad'}else if(q.gone.includes(o))c+=' gone';
     return '<button class="'+c+'" data-o="'+n+'"'+(fb?' disabled':'')+'><kbd>'+L[n]+'</kbd><span>'+o+'</span></button>'}).join('');
-  card.innerHTML='<div class="step"><span>Étape '+(k+1)+' sur '+ST.length+'</span><span>'+(fb?'':'<span id="tl">25 s</span>')+'</span></div>'+
+  card.innerHTML='<div class="step"><span>Étape '+(k+1)+' sur '+ST.length+' · '+LV[S.lv].n+'</span><span>'+(fb?'':'<span id="tl">'+Math.ceil(left()/1000)+' s</span>')+'</span></div>'+
     '<h2>'+ST[k].n+'</h2>'+
-    (fb?'':'<div class="bar"><i id="tb" style="width:'+(left()/DUR*100)+'%"></i></div>')+
+    (fb?'':'<div class="bar"><i id="tb" style="width:'+(left()/dur()*100)+'%"></i></div>')+
     '<p class="q">'+q.t+'</p><div class="opts">'+opts+'</div>'+
     (fb?'<div class="fb '+(S.res.ok?'y':'n')+'"><b>'+(S.res.ok?'Bonne réponse ! +'+S.res.pts:S.res.pick===null?'Temps écoulé…':'Pas tout à fait…')+'</b>'+
-      (S.res.ok?(S.streak>2?'Série de '+S.streak+' : bonus de 50 points. ':''):'La réponse était : '+q.ok+'. Une autre question vous attend à cette étape. ')+
-      '<p style="margin-top:6px">'+q.x+'</p><span class="ref">Lire : '+q.ref+'</span></div><div class="row"><button class="go" data-a="next" id="next">'+(S.h<=0||S.i>=ST.length?'Voir le résultat':'Continuer')+'</button></div>'
-    :'<div class="row"><button class="alt" data-a="fifty"'+(S.j?'':' disabled')+'>Joker 50/50</button><span class="muted">Touches A, B, C, D</span></div>');
+      (S.res.ok?(S.streak>2?'Série de '+S.streak+' : bonus de série. ':''):'La réponse était : '+q.ok+'. Une autre question vous attend à cette étape. ')+
+      (q.x?'<p style="margin-top:6px">'+q.x+'</p>':'')+'<span class="ref">Lire : '+q.ref+'</span></div><div class="row"><button class="go" data-a="next" id="next">'+(S.h<=0||S.i>=ST.length?'Voir le résultat':'Continuer')+'</button></div>'
+    :'<div class="row">'+(LV[S.lv].j?'<button class="alt" data-a="fifty"'+(S.j&&!q.gone.length?'':' disabled')+'>Joker 50/50 ('+S.j+')</button>':'')+'<span class="muted">Touches A, B, C, D</span></div>');
 }
 
 card.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.o!==undefined)answer(S.q.o[+b.dataset.o]);
+  else if(b.dataset.lv){lv=b.dataset.lv;store('chemin-promesse-niveau',lv);render()}
+  else if(b.dataset.tl){tlv=b.dataset.tl;showTop()}
   else if(b.dataset.a==='start')newGame();
+  else if(b.dataset.a==='home'){S=null;mode='start';render()}
   else if(b.dataset.a==='next')next();
   else if(b.dataset.a==='fifty')fifty();
-  else if(b.dataset.a==='top')showTop();
+  else if(b.dataset.a==='top'){if(S)tlv=S.lv;showTop()}
 });
 card.addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('nom');if(i)save(i.value)});
 document.addEventListener('keydown',e=>{
