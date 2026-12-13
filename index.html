@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Chemin de la Promesse</title>
+<meta name="claude:search" content="Jeu de quiz biblique en français : on avance sur un chemin illustré de douze étapes, de la Création à la Pentecôte, en répondant à des questions sur l’Ancien et le Nouveau Testament. Trois vies, un chrono, un joker 50/50, puis une explication et la référence biblique après chaque réponse. Style carte de voyage illustrée, bleu mer et sable.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#10466b,#08233a);--card:light-dark(#fffaf0,#132f47);--ink:light-dark(#1d2630,#eef3f7);--mute:light-dark(#5b6670,#a9bccb);--sand:#f0d9a8;--acc:#e4572e;--ok:#2f8f5b;--line:light-dark(#e3d6bb,#24496a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;max-width:1240px;margin:0 auto;padding:18px 20px 10px;color:#fff}
+h1{font:800 clamp(26px,4.4vw,44px)/1.05 Cinzel,serif;margin:0;letter-spacing:.01em}
+.sub{margin:4px 0 0;color:#cfe0ec;font-size:15px}
+.stats{display:flex;gap:18px;align-items:center;font-weight:800;font-size:17px}
+.stats b{font-size:22px}
+.hearts svg{width:24px;height:24px;margin-left:2px}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding:8px 20px 28px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--sand);border-radius:18px;overflow:hidden;box-shadow:0 10px 30px #0005}
+:root[data-theme=dark] .map svg,.dk .map svg{filter:brightness(.9)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .map svg{filter:brightness(.9)}}
+.map svg{display:block;width:100%;height:auto}
+.lbl{font:800 21px Nunito,sans-serif;fill:#3b2f1c;text-anchor:middle}
+@media(max-width:600px){.lbl{display:none}}
+.st circle.b{fill:#fff6e2;stroke:#a88a55;stroke-width:3;transition:fill .4s}
+.st.done circle.b{fill:#cfe8d6;stroke:var(--ok)}
+.st.cur circle.b{fill:#fff;stroke:var(--acc);stroke-width:5}
+.st.todo .ic{opacity:.55}
+.ring{fill:none;stroke:var(--acc);stroke-width:3;opacity:0}
+.st.cur .ring{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:.9;r:36}100%{opacity:0;r:56}}
+#tok{transition:transform .9s cubic-bezier(.5,0,.3,1)}
+.card{background:var(--card);border-radius:18px;padding:22px;box-shadow:0 10px 30px #0005;min-height:420px;display:flex;flex-direction:column;gap:14px}
+.step{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--mute);font-weight:800;font-size:14px}
+.step span:first-child{color:var(--acc)}
+h2{font:800 clamp(22px,3vw,30px)/1.1 Cinzel,serif;margin:0}
+.q{font-size:19px;font-weight:800;line-height:1.35;margin:0}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.opts{display:grid;gap:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;min-height:48px}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.opt{display:flex;gap:12px;align-items:center;text-align:start;padding:10px 14px;background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:600;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt kbd{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--line);font:800 14px Nunito,sans-serif}
+.opt.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,transparent)}
+.opt.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.opt.gone{visibility:hidden}
+.opt:disabled{cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.go{background:var(--acc);color:#fff;font-weight:800;padding:0 22px;font-size:17px}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:800;padding:0 16px}
+.alt:disabled{opacity:.4;cursor:default}
+.fb{padding:12px 14px;border-radius:12px;font-weight:600}
+.fb.y{background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.fb.n{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.fb b{display:block;font-size:18px}
+.ref{color:var(--mute);font-size:14px}
+.big{font:800 52px/1 Cinzel,serif;color:var(--acc);margin:0}
+.muted{color:var(--mute);margin:0}
+p{margin:0}
+@media(prefers-reduced-motion:reduce){#tok{transition:none}.st.cur .ring{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Le Chemin de la Promesse</h1><p class="sub">Un voyage en douze étapes, de la Création à la Pentecôte</p></div>
+  <div class="stats"><span>Score <b id="sc">0</b></span><span class="hearts" id="hp" aria-label="Vies"></span></div>
+</header>
+<main>
+  <div class="map"><svg id="map" viewBox="0 0 1000 640" role="img" aria-label="Carte du chemin en douze étapes"></svg></div>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+<script>
+{
+const ST=[
+{n:'La Création',q:[
+['Qu’est-ce que Dieu créa le premier jour ?','La lumière','Le soleil et la lune','Les plantes','Les étendues du ciel','Genèse 1.3-5','La lumière précède le soleil, qui n’apparaît qu’au quatrième jour (Genèse 1.14-19).'],
+['Quels deux arbres sont nommés au milieu du jardin d’Éden ?','L’arbre de vie et l’arbre de la connaissance du bien et du mal','Le figuier et l’olivier','Le cèdre et l’acacia','La vigne et le palmier','Genèse 2.9','L’arbre de vie réapparaît à la fin de la Bible, dans la nouvelle Jérusalem (Apocalypse 22.2).'],
+['Quel fils Adam et Ève eurent-ils après la mort d’Abel ?','Seth','Hénoc','Énosch','Lémec','Genèse 4.25','Ève dit : « Dieu m’a donné un autre fils à la place d’Abel. » La lignée de Seth mène à Noé.'],
+['Quel homme « marcha avec Dieu » puis disparut, parce que Dieu le prit ?','Hénoc','Mathusalem','Lémec','Jared','Genèse 5.24','Hébreux 11.5 explique qu’il fut enlevé « pour qu’il ne vît point la mort ».'],
+['Quel est le personnage le plus âgé de la Bible ?','Mathusalem','Adam','Noé','Jared','Genèse 5.27','Mathusalem vécut 969 ans ; Jared 962, Noé 950 et Adam 930.'],
+['Que plaça Dieu à l’orient d’Éden pour garder le chemin de l’arbre de vie ?','Des chérubins et une épée flamboyante','Un serpent d’airain','Une muraille de feu','Un fleuve infranchissable','Genèse 3.24','Des chérubins seront plus tard représentés sur le couvercle de l’arche de l’alliance (Exode 25.18).']]},
+{n:'Le Déluge',q:[
+['Quels étaient les trois fils de Noé ?','Sem, Cham et Japhet','Caïn, Abel et Seth','Ruben, Siméon et Lévi','Nachor, Haran et Térach','Genèse 6.10','Selon Genèse 10, toutes les nations de la terre descendent de ces trois fils.'],
+['Combien d’animaux purs de chaque espèce Noé devait-il prendre ?','Sept couples','Un seul couple','Trois couples','Douze couples','Genèse 7.2','Un seul couple pour les animaux impurs ; les animaux purs serviraient aussi aux sacrifices (Genèse 8.20).'],
+['Quel oiseau Noé lâcha-t-il en premier, avant la colombe ?','Le corbeau','L’aigle','Le passereau','La tourterelle','Genèse 8.7','Le corbeau alla et revint ; c’est ensuite la colombe qui rapporta la feuille d’olivier.'],
+['Quel âge avait Noé quand les eaux du déluge vinrent sur la terre ?','Six cents ans','Cinq cents ans','Cent vingt ans','Neuf cent cinquante ans','Genèse 7.6','Il vécut encore 350 ans après le déluge et mourut à 950 ans (Genèse 9.29).'],
+['Dans quelle plaine les hommes bâtirent-ils la tour de Babel ?','Schinear','Moab','Jizreel','Saron','Genèse 11.2','Schinear désigne la Babylonie ; Dieu y confondit le langage des hommes.']]},
+{n:'Les Patriarches',q:[
+['Quel roi de Salem, sacrificateur du Dieu Très-Haut, bénit Abram ?','Melchisédek','Abimélec','Kedorlaomer','Jéthro','Genèse 14.18-20','Abram lui donna la dîme de tout ; Hébreux 7 voit en lui une figure du Christ, sacrificateur éternel.'],
+['Dans quel pays Dieu envoya-t-il Abraham offrir Isaac ?','Le pays de Morija','Le désert du Sinaï','Le mont Carmel','Le mont Nébo','Genèse 22.2','Le temple de Salomon sera bâti sur la montagne de Morija (2 Chroniques 3.1).'],
+['Contre quoi Ésaü vendit-il son droit d’aînesse ?','Du pain et un plat de lentilles','Trente sicles d’argent','Un troupeau de chèvres','Une tunique précieuse','Genèse 25.34','Hébreux 12.16 cite Ésaü comme exemple de celui qui méprise les choses saintes.'],
+['Que vit Jacob en songe à Béthel ?','Une échelle reliant la terre au ciel','Sept épis pleins','Un buisson ardent','Une roue au milieu d’une roue','Genèse 28.12','Jésus reprend cette image : « vous verrez les anges de Dieu monter et descendre sur le Fils de l’homme » (Jean 1.51).'],
+['Combien d’années Jacob servit-il Laban en tout pour Léa et Rachel ?','Quatorze','Sept','Vingt','Quarante','Genèse 29.20-30','Sept ans pour Rachel, mais Laban lui donna d’abord Léa ; il servit encore sept ans.'],
+['Quel nom égyptien le pharaon donna-t-il à Joseph ?','Tsaphnath-Paenéach','Beltschatsar','Hadassa','Zorobabel','Genèse 41.45','Beltschatsar est le nom babylonien de Daniel, Hadassa le nom hébreu d’Esther.']]},
+{n:'L’Exode',q:[
+['Quel nom Dieu révéla-t-il à Moïse depuis le buisson ?','« Je suis celui qui suis »','« Le Dieu fort »','« Emmanuel »','« L’Éternel des armées »','Exode 3.14','Jésus dira : « avant qu’Abraham fût, je suis » (Jean 8.58).'],
+['Qui était le beau-père de Moïse, sacrificateur de Madian ?','Jéthro','Laban','Amram','Balaam','Exode 3.1','Jéthro conseilla plus tard à Moïse d’établir des juges pour partager la charge (Exode 18).'],
+['Pourquoi Moïse dut-il fuir l’Égypte une première fois ?','Il avait tué un Égyptien','Il avait refusé d’adorer le pharaon','Il avait libéré des esclaves','Il avait brisé une idole','Exode 2.11-15','Il défendait un Hébreu frappé ; il s’enfuit au pays de Madian, où il resta quarante ans.'],
+['Quelle fut la dixième et dernière plaie d’Égypte ?','La mort des premiers-nés','Les ténèbres','Les sauterelles','La grêle','Exode 12.29','Elle est à l’origine de la Pâque : le sang de l’agneau protégeait les maisons des Israélites.'],
+['Quelle sœur de Moïse, prophétesse, chanta après la traversée de la mer ?','Marie (Miriam)','Tsippora','Jokébed','Débora','Exode 15.20-21','Tsippora était la femme de Moïse et Jokébed sa mère.']]},
+{n:'Le Désert',q:[
+['Qui soutint les mains de Moïse pendant la bataille contre Amalek ?','Aaron et Hur','Josué et Caleb','Nadab et Abihu','Éléazar et Phinées','Exode 17.12','Tant que Moïse tenait les mains levées, Israël était le plus fort ; Josué menait le combat.'],
+['Pourquoi Moïse ne put-il pas entrer en Canaan ?','Il frappa le rocher au lieu de lui parler','Il avait fabriqué le veau d’or','Il avait tué un Égyptien','Il avait douté au buisson ardent','Nombres 20.8-12','C’est Aaron qui fabriqua le veau d’or. Moïse vit la terre promise du haut du mont Nebo (Deutéronome 34.1-4).'],
+['Que Moïse éleva-t-il sur une perche pour guérir le peuple mordu ?','Un serpent d’airain','Une tablette de pierre','L’arche de l’alliance','Une colombe d’or','Nombres 21.8-9','Jésus compare sa croix à ce serpent élevé dans le désert (Jean 3.14-15).'],
+['Quel devin fut repris par son ânesse ?','Balaam','Balak','Koré','Jéthro','Nombres 22.28','Balak, roi de Moab, l’avait payé pour maudire Israël ; Balaam finit par le bénir.'],
+['Selon Hébreux, que contenait l’arche de l’alliance ?','Les tables de l’alliance, un vase de manne et la verge d’Aaron','Les seules tables de pierre','Les rouleaux de la loi et l’éphod','L’or des Égyptiens','Hébreux 9.4','La verge d’Aaron avait fleuri pour confirmer son sacerdoce (Nombres 17.8).'],
+['Quels sont les deux espions qui firent un bon rapport sur Canaan ?','Josué et Caleb','Aaron et Hur','Dathan et Abiram','Nadab et Abihu','Nombres 14.6-9','Seuls eux deux, de toute la génération sortie d’Égypte, entrèrent dans le pays promis.']]},
+{n:'Canaan',q:[
+['Quel signe Rahab devait-elle attacher à sa fenêtre ?','Un cordon de fil cramoisi','Une étoffe blanche','Une lampe allumée','Une branche de palmier','Josué 2.18','Rahab figure dans la généalogie de Jésus (Matthieu 1.5) et parmi les héros de la foi (Hébreux 11.31).'],
+['Quel homme provoqua la défaite d’Israël devant Aï en volant du butin ?','Acan','Achab','Abner','Amnon','Josué 7.1-21','Il avait caché un manteau, de l’argent et un lingot d’or sous sa tente.'],
+['Que demanda Josué pendant la bataille contre les Amoréens à Gabaon ?','Que le soleil s’arrête','Que la mer s’ouvre','Que la pluie tombe','Que les murailles s’effondrent','Josué 10.12-14','« Il n’y a point eu de jour comme celui-là, ni avant ni après. »'],
+['Quelle femme tua Sisera, chef de l’armée de Jabin, avec un piquet de tente ?','Jaël','Débora','Dalila','Abigaïl','Juges 4.21','Débora avait annoncé que la victoire serait livrée « entre les mains d’une femme » (Juges 4.9).'],
+['Comment Gédéon choisit-il ses trois cents hommes ?','Ceux qui lapèrent l’eau en la portant à leur bouche avec la main','Les plus jeunes','Ceux de sa tribu','Ceux qui avaient déjà combattu','Juges 7.5-7','Dieu réduisit l’armée pour qu’Israël ne puisse pas dire : « c’est ma main qui m’a délivré ».'],
+['Qui Ruth épousa-t-elle à Bethléem ?','Boaz','Obed','Elimélec','Jessé','Ruth 4.13-17','Leur fils Obed est le grand-père de David : Ruth la Moabite est ainsi l’arrière-grand-mère du roi.']]},
+{n:'Les Rois',q:[
+['Quel prophète reprit David après son péché avec Bath-Schéba ?','Nathan','Samuel','Gad','Élie','2 Samuel 12.7','Par la parabole de la brebis du pauvre : « Tu es cet homme-là ! » Le Psaume 51 exprime la repentance de David.'],
+['Quel fils de David se révolta contre lui et resta suspendu par la tête à un térébinthe ?','Absalom','Adonija','Amnon','Salomon','2 Samuel 18.9-14','David pleura : « Mon fils Absalom ! Que ne suis-je mort à ta place ! » (2 Samuel 18.33).'],
+['Quel fils du roi Saül était l’ami fidèle de David ?','Jonathan','Abner','Isch-Boscheth','Mephiboscheth','1 Samuel 18.1-3','Mephiboscheth était le fils de Jonathan ; David l’accueillit à sa table par amour pour son ami.'],
+['Après la mort de Salomon, sous quel roi le royaume se divisa-t-il ?','Roboam','Josias','Achab','Ézéchias','1 Rois 12.16-20','Dix tribus suivirent Jéroboam au nord (Israël) ; Juda resta à Roboam au sud.'],
+['Quel roi de Juda fit une grande réforme après la découverte du livre de la loi dans le temple ?','Josias','Ézéchias','Manassé','Joas','2 Rois 22.8 ; 23.1-3','Josias devint roi à huit ans ; il détruisit les hauts lieux et célébra la Pâque.'],
+['Quelle reine vint éprouver Salomon par des énigmes ?','La reine de Séba','Jézabel','Athalie','Esther','1 Rois 10.1','Jésus la cite : « il y a ici plus que Salomon » (Matthieu 12.42).']]},
+{n:'Les Prophètes',q:[
+['Sur quel mont Élie affronta-t-il les prophètes de Baal ?','Le Carmel','Le Sinaï','Le Thabor','Le mont des Oliviers','1 Rois 18.19-39','Le feu de l’Éternel consuma l’holocauste, le bois, les pierres et l’eau du fossé.'],
+['Quel prophète vit une vallée d’ossements desséchés reprendre vie ?','Ézéchiel','Daniel','Jérémie','Osée','Ézéchiel 37.1-14','Image de la restauration d’Israël : « Je mettrai mon esprit en vous, et vous vivrez. »'],
+['Quel prophète annonça : « la jeune fille deviendra enceinte, elle enfantera un fils, et lui donnera le nom d’Emmanuel » ?','Ésaïe','Michée','Malachie','Jérémie','Ésaïe 7.14','Matthieu 1.23 cite cette parole pour la naissance de Jésus : Emmanuel signifie « Dieu avec nous ».'],
+['Quel prophète annonça que le chef d’Israël sortirait de Bethléem Éphrata ?','Michée','Ésaïe','Zacharie','Amos','Michée 5.1','Les scribes citèrent ce passage à Hérode quand les mages arrivèrent (Matthieu 2.5-6).'],
+['Quels mots une main écrivit-elle sur le mur pendant le festin de Belschatsar ?','Mené, mené, thekel, upharsin','Maranatha','Ichabod','Ebenézer','Daniel 5.25-28','Daniel les interpréta : ton règne est compté, tu as été pesé et trouvé léger, ton royaume est divisé.'],
+['Combien d’années de servitude à Babylone Jérémie annonça-t-il ?','Soixante-dix','Quarante','Sept','Cent vingt','Jérémie 25.11','Daniel comprit ce nombre en lisant Jérémie et se mit à prier (Daniel 9.2).'],
+['Quel prophète reçut l’ordre d’épouser Gomer, image de l’infidélité d’Israël ?','Osée','Amos','Joël','Abdias','Osée 1.2-3','Sa fidélité envers une épouse infidèle illustre l’amour de Dieu pour son peuple.']]},
+{n:'Bethléem',q:[
+['Quel empereur ordonna le recensement qui conduisit Joseph à Bethléem ?','César Auguste','Tibère','Néron','Claude','Luc 2.1-4','Joseph monta à Bethléem « parce qu’il était de la maison et de la famille de David ».'],
+['Quel homme juste reconnut l’enfant au temple et dit « Maintenant, Seigneur, tu laisses ton serviteur s’en aller en paix » ?','Siméon','Zacharie','Nicodème','Joseph d’Arimathée','Luc 2.25-32','Le Saint-Esprit lui avait révélé qu’il ne mourrait pas avant d’avoir vu le Christ.'],
+['Quelle prophétesse âgée parla de l’enfant à tous ceux qui attendaient la délivrance ?','Anne','Élisabeth','Marthe','Lydie','Luc 2.36-38','Veuve de 84 ans, elle ne quittait pas le temple et servait Dieu jour et nuit.'],
+['Pourquoi Zacharie, le père de Jean-Baptiste, devint-il muet ?','Il n’avait pas cru les paroles de l’ange','Il avait vu la gloire de Dieu','Il avait fait un vœu de silence','Il était tombé malade dans le temple','Luc 1.18-20','Sa bouche s’ouvrit à la naissance de Jean, quand il écrivit : « Jean est son nom. »'],
+['Où Joseph s’enfuit-il avec Marie et l’enfant ?','En Égypte','À Babylone','À Damas','En Moab','Matthieu 2.13-15','Matthieu y voit l’accomplissement d’Osée 11.1 : « J’ai appelé mon fils hors d’Égypte. »'],
+['Quel âge avait Jésus quand il resta au temple parmi les docteurs ?','Douze ans','Sept ans','Treize ans','Trente ans','Luc 2.42-47','« Ne saviez-vous pas qu’il faut que je m’occupe des affaires de mon Père ? »']]},
+{n:'La Galilée',q:[
+['Quel chef des Juifs, pharisien, vint trouver Jésus de nuit ?','Nicodème','Gamaliel','Caïphe','Jaïrus','Jean 3.1-5','Jésus lui dit qu’il faut naître de nouveau. Nicodème aida plus tard à l’ensevelir (Jean 19.39).'],
+['Près de quelle ville Jésus parla-t-il à la Samaritaine au puits de Jacob ?','Sychar','Naïn','Béthanie','Cana','Jean 4.5-14','Il lui offrit « l’eau vive », qui devient une source jaillissant jusque dans la vie éternelle.'],
+['Combien de jours Lazare était-il dans le tombeau quand Jésus arriva ?','Quatre','Trois','Deux','Sept','Jean 11.17-44','C’est là que Jésus dit : « Je suis la résurrection et la vie. »'],
+['Quels disciples furent témoins de la transfiguration ?','Pierre, Jacques et Jean','Pierre, André et Jean','Thomas, Philippe et Jacques','Matthieu, Pierre et Jude','Matthieu 17.1-3','Moïse et Élie apparurent, s’entretenant avec Jésus : la loi et les prophètes.'],
+['Dans la parabole du semeur, que représente la semence ?','La parole de Dieu','L’argent','Les anges','Les disciples','Luc 8.11','Les terrains représentent les cœurs : le chemin, le roc, les épines et la bonne terre.'],
+['Quel surnom Jésus donna-t-il à Jacques et Jean, fils de Zébédée ?','Boanergès, fils du tonnerre','Céphas, le roc','Didyme, le jumeau','Zélote','Marc 3.17','Céphas (Pierre) est le surnom de Simon, Didyme celui de Thomas.']]},
+{n:'Pâques',q:[
+['Devant quel souverain sacrificateur Jésus fut-il conduit pour être jugé ?','Caïphe','Gamaliel','Nicodème','Zacharie','Matthieu 26.57','Caïphe avait déclaré : « il est dans votre intérêt qu’un seul homme meure pour le peuple » (Jean 11.50).'],
+['Qui fut contraint de porter la croix de Jésus ?','Simon de Cyrène','Simon Pierre','Joseph d’Arimathée','Barabbas','Luc 23.26','Marc 15.21 précise qu’il était le père d’Alexandre et de Rufus.'],
+['Selon l’Évangile de Jean, quelle fut la dernière parole de Jésus sur la croix ?','« Tout est accompli »','« Père, je remets mon esprit entre tes mains »','« Aujourd’hui tu seras avec moi dans le paradis »','« Mon Dieu, mon Dieu, pourquoi m’as-tu abandonné ? »','Jean 19.30','Les trois autres paroles sont rapportées par Luc (23.46 et 23.43) et par Matthieu (27.46).'],
+['Qui demanda à Pilate le corps de Jésus pour l’ensevelir ?','Joseph d’Arimathée','Nicodème','Lazare','Jean','Matthieu 27.57-60','Riche disciple et membre du conseil, il le déposa dans son propre sépulcre neuf, taillé dans le roc.'],
+['Quel disciple dit qu’il ne croirait pas sans voir les marques des clous ?','Thomas','Philippe','Barthélemy','Pierre','Jean 20.24-29','Huit jours après, il confessa : « Mon Seigneur et mon Dieu ! »'],
+['Quel disciple est nommé sur le chemin d’Emmaüs ?','Cléopas','Pierre','Jacques','Nathanaël','Luc 24.13-18','Leurs yeux s’ouvrirent quand Jésus rompit le pain : « Notre cœur ne brûlait-il pas au-dedans de nous ? »']]},
+{n:'La Pentecôte',q:[
+['Qui fut choisi pour remplacer Judas parmi les douze apôtres ?','Matthias','Barnabas','Silas','Étienne','Actes 1.23-26','Il fut désigné par le sort, entre lui et Joseph appelé Barsabas.'],
+['Quel couple mentit au sujet du prix de son champ ?','Ananias et Saphira','Aquilas et Priscille','Zacharie et Élisabeth','Achab et Jézabel','Actes 5.1-11','Pierre dit : « Ce n’est pas à des hommes que tu as menti, mais à Dieu. »'],
+['Qui expliqua Ésaïe à un eunuque éthiopien puis le baptisa ?','Philippe','Étienne','Pierre','Silas','Actes 8.30-38','L’eunuque lisait Ésaïe 53 : « Il a été mené comme une brebis à la boucherie. »'],
+['Dans quelle ville les disciples furent-ils appelés chrétiens pour la première fois ?','Antioche','Jérusalem','Rome','Corinthe','Actes 11.26','Barnabas et Saul y enseignèrent une année entière ; de là partit le premier voyage missionnaire.'],
+['Dans quelle ville Paul et Silas chantaient-ils en prison quand survint un tremblement de terre ?','Philippes','Éphèse','Corinthe','Athènes','Actes 16.25-34','Le geôlier demanda : « Que faut-il que je fasse pour être sauvé ? »'],
+['Dans quelle ville Paul prêcha-t-il à l’Aréopage au sujet du « Dieu inconnu » ?','Athènes','Rome','Éphèse','Corinthe','Actes 17.22-23','« Ce que vous révérez sans le connaître, c’est ce que je vous annonce. »'],
+['Sur quelle île Jean reçut-il la révélation de l’Apocalypse ?','Patmos','Malte','Chypre','Crète','Apocalypse 1.9','Paul, lui, fit naufrage à Malte (Actes 28.1).']]}
+];
+
+const P=[[130,120],[376,120],[623,120],[870,120],[870,330],[623,330],[376,330],[130,330],[130,540],[376,540],[623,540],[870,540]];
+const IC=[
+'<circle cx="-7" cy="-8" r="7" fill="#f2b134"/><rect x="5" y="-1" width="4" height="15" fill="#7a4a22"/><circle cx="7" cy="-6" r="9" fill="#4f8a3c"/>',
+'<path d="M-12-5 0-14 12-5Z" fill="#9b3d22"/><rect x="-10" y="-5" width="20" height="9" fill="#c9924f"/><path d="M-20 4H20L14 13H-14Z" fill="#7a4a22"/><path d="M-22 17q5-4 11 0t11 0 11 0 11 0" stroke="#2a7ab8" stroke-width="3" fill="none"/>',
+'<path d="M-20 14 0-14 20 14Z" fill="#b5651d"/><path d="M-5 14 0 2 5 14Z" fill="#3b2412"/><circle cx="-14" cy="-12" r="2" fill="#7a5a2a"/><circle cx="15" cy="-6" r="2" fill="#7a5a2a"/>',
+'<path d="M-22 14V-10q4-7 9 0V14Z" fill="#2a7ab8"/><path d="M22 14V-10q-4-7-9 0V14Z" fill="#2a7ab8"/><path d="M-9 14h18l-3-24h-12Z" fill="#e2c486"/>',
+'<path d="M-22 14-4-14 3-4 10-11 22 14Z" fill="#8a6b4a"/><rect x="-10" y="0" width="9" height="13" rx="4" fill="#f4ecd8" stroke="#6b5338"/><rect x="1" y="0" width="9" height="13" rx="4" fill="#f4ecd8" stroke="#6b5338"/>',
+'<path d="M-19 14V-6h5v-5h5v5h4v-5h5v5h4v-5h5v5h5v20Z" fill="#c29a62"/><path d="M-5 14v-8a5 5 0 0 1 10 0v8Z" fill="#4a3420"/>',
+'<path d="M-17 10-19-9-8 1 0-13 8 1 19-9 17 10Z" fill="#e2b53e" stroke="#8a6414" stroke-width="2"/><circle cx="0" cy="3" r="3" fill="#c0392b"/>',
+'<path d="M-18 0q14-14 28 0q-14 14-28 0Z" fill="#3e7ca8"/><path d="M8 0 20-9V9Z" fill="#3e7ca8"/><circle cx="-10" cy="-2" r="2" fill="#fff"/>',
+'<path d="M0-18 5-5 18-5 8 3 12 17 0 9-12 17-8 3-18-5-5-5Z" fill="#f2b134" stroke="#a66f00" stroke-width="1.5"/>',
+'<path d="M-20 4H20L13 13H-13Z" fill="#7a4a22"/><path d="M-1 4V-17L14 2Z" fill="#f4ecd8" stroke="#a88a55"/><path d="M-22 17q5-4 11 0t11 0 11 0 11 0" stroke="#2a7ab8" stroke-width="3" fill="none"/>',
+'<path d="M-22 14q4-26 22-26t22 26Z" fill="#9c8e78"/><circle cx="-3" cy="5" r="7" fill="#2b2118"/><circle cx="13" cy="8" r="7" fill="#c9bca4" stroke="#6e6353"/>',
+'<path d="M0-18C11-5 13 4 7 12 3 17-3 17-7 12-13 4-7-5 0-18Z" fill="#e4572e"/><path d="M0-4C5 2 5 7 2 11-1 13-3 10-3 7-3 3-1 0 0-4Z" fill="#f2b134"/>'
+];
+const heart=c=>'<svg viewBox="0 0 24 24"><path d="M12 21 3.5 12.6A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.6Z" fill="'+c+'" stroke="#fff" stroke-width="1.5"/></svg>';
+const L='ABCD';
+const map=document.getElementById('map'),card=document.getElementById('card');
+let S=null,mode='start',timer=null,best=0;
+try{best=+localStorage.getItem('chemin-promesse-best')||0}catch(e){}
+
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function road(){let d='M'+P[0];for(let k=1;k<P.length;k++){const [x0,y0]=P[k-1],[x,y]=P[k];if(y===y0)d+=' L'+x+','+y;else{const o=x>500?110:-110;d+=' C'+(x0+o)+','+y0+' '+(x+o)+','+y+' '+x+','+y}}return d}
+
+function drawMap(){
+  const dunes='<ellipse cx="250" cy="640" rx="420" ry="70" fill="#e6c88e"/><ellipse cx="820" cy="650" rx="360" ry="60" fill="#e6c88e"/><ellipse cx="500" cy="225" rx="520" ry="22" fill="#ead0a0"/><ellipse cx="500" cy="435" rx="520" ry="22" fill="#ead0a0"/>';
+  const palms=[[250,215],[740,430],[40,440],[960,215]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><path d="M0 0q3-22 1-40" stroke="#7a4a22" stroke-width="5" fill="none"/><path d="M1-40q-18-4-26 6M1-40q18-4 26 6M1-40q-10-14-22-14M1-40q10-14 22-14" stroke="#4f8a3c" stroke-width="5" fill="none" stroke-linecap="round"/></g>').join('');
+  const st=P.map(([x,y],k)=>'<g class="st" id="s'+k+'" transform="translate('+x+' '+y+')"><circle class="ring" r="36"/><circle class="b" r="36"/><g class="ic" transform="scale(1.25)">'+IC[k]+'</g><text class="lbl" y="64">'+ST[k].n+'</text></g>').join('');
+  map.innerHTML='<rect width="1000" height="640" fill="#f0d9a8"/>'+dunes+palms+
+    '<path d="'+road()+'" fill="none" stroke="#d2b47a" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path d="'+road()+'" fill="none" stroke="#fff3d6" stroke-width="4" stroke-dasharray="2 16" stroke-linecap="round"/>'+st+
+    '<g id="tok"><g transform="translate(-34 -40)"><path d="M-10 26 0-4 10 26Z" fill="#e4572e" stroke="#7a2410" stroke-width="2"/><circle cy="-10" r="8" fill="#c68a5a" stroke="#5a3a20" stroke-width="2"/><path d="M-9-14q9-9 18 0v3h-18Z" fill="#f4ecd8"/><path d="M14-12V28" stroke="#5a3a20" stroke-width="3" stroke-linecap="round"/></g></g>';
+}
+
+function paintMap(){
+  const i=S?Math.min(S.i,P.length-1):0;
+  P.forEach((_,k)=>{const g=document.getElementById('s'+k);g.setAttribute('class','st '+(S&&k<S.i?'done':k===i&&mode!=='start'&&!(S&&S.i>=P.length)?'cur':'todo'))});
+  const [x,y]=P[i];document.getElementById('tok').style.transform='translate('+x+'px,'+y+'px)';
+}
+
+function stats(){
+  document.getElementById('sc').textContent=S?S.sc:0;
+  const h=S?S.h:3;document.getElementById('hp').innerHTML=[0,1,2].map(k=>heart(k<h?'#e4572e':'#ffffff44')).join('');
+}
+
+function newGame(){S={i:0,h:3,sc:0,j:1,streak:0,used:ST.map(()=>[])};ask()}
+
+function ask(){
+  const st=ST[S.i];let pool=st.q.map((_,k)=>k).filter(k=>!S.used[S.i].includes(k));
+  if(!pool.length){S.used[S.i]=[];pool=st.q.map((_,k)=>k)}
+  const k=pool[Math.random()*pool.length|0];S.used[S.i].push(k);
+  const q=st.q[k];S.q={t:q[0],ok:q[1],ref:q[5],x:q[6],o:shuffle(q.slice(1,5)),gone:[]};
+  S.t0=performance.now();S.res=null;mode='q';render();
+  clearInterval(timer);timer=setInterval(tick,100);
+}
+
+const DUR=25000;
+function left(){return Math.max(0,DUR-(performance.now()-S.t0))}
+function tick(){const l=left();const b=document.getElementById('tb');if(b)b.style.width=(l/DUR*100)+'%';const t=document.getElementById('tl');if(t)t.textContent=Math.ceil(l/1000)+' s';if(l<=0)answer(null)}
+
+function answer(pick){
+  if(mode!=='q')return;clearInterval(timer);
+  const ok=pick===S.q.ok;let pts=0;
+  if(ok){S.streak++;pts=100+Math.ceil(left()/1000)*10+(S.streak>2?50:0);S.sc+=pts;S.i++}
+  else{S.h--;S.streak=0}
+  S.res={ok,pick,pts};mode='fb';render();
+  const c=document.getElementById('next');if(c)c.focus();
+}
+
+function next(){
+  if(S.h<=0||S.i>=ST.length){mode='end';if(S.sc>best){best=S.sc;try{localStorage.setItem('chemin-promesse-best',best)}catch(e){}}render()}
+  else ask();
+}
+
+function fifty(){
+  if(mode!=='q'||!S.j)return;S.j=0;
+  S.q.gone=shuffle(S.q.o.filter(o=>o!==S.q.ok)).slice(0,2);render();
+}
+
+function render(){
+  stats();paintMap();
+  if(mode==='start'){
+    card.innerHTML='<h2>Prêt pour le voyage ?</h2><p>Avancez de la Création jusqu’à la Pentecôte. À chaque étape, une question pour connaisseurs de la Bible : la bonne réponse vous fait avancer, une erreur vous coûte une vie.</p>'+
+    '<p class="muted">3 vies · 25 secondes par question · un joker 50/50 · bonus de rapidité et de série.</p>'+
+    (best?'<p class="muted">Meilleur score sur cet appareil : <b>'+best+'</b></p>':'')+
+    '<div class="row"><button class="go" data-a="start" id="next">Commencer le voyage</button></div>';
+    return;
+  }
+  if(mode==='end'){
+    const win=S.i>=ST.length;
+    card.innerHTML='<h2>'+(win?'Vous êtes arrivé au bout du chemin !':'Le voyage s’arrête ici')+'</h2>'+
+    '<p class="big">'+S.sc+'</p><p class="muted">points · '+S.i+' étape'+(S.i>1?'s':'')+' sur '+ST.length+' franchie'+(S.i>1?'s':'')+'</p>'+
+    '<p>'+(win?'« J’ai combattu le bon combat, j’ai achevé la course, j’ai gardé la foi. » — 2 Timothée 4.7':'« Le juste tombe sept fois, et il se relève. » — Proverbes 24.16')+'</p>'+
+    '<p class="muted">Meilleur score : <b>'+best+'</b></p>'+
+    '<div class="row"><button class="go" data-a="start" id="next">Rejouer</button></div>';
+    document.getElementById('next').focus();return;
+  }
+  const q=S.q,fb=mode==='fb',k=fb&&S.res.ok?S.i-1:S.i;
+  const opts=q.o.map((o,n)=>{
+    let c='opt';if(fb){if(o===q.ok)c+=' good';else if(o===S.res.pick)c+=' bad'}else if(q.gone.includes(o))c+=' gone';
+    return '<button class="'+c+'" data-o="'+n+'"'+(fb?' disabled':'')+'><kbd>'+L[n]+'</kbd><span>'+o+'</span></button>'}).join('');
+  card.innerHTML='<div class="step"><span>Étape '+(k+1)+' sur '+ST.length+'</span><span>'+(fb?'':'<span id="tl">25 s</span>')+'</span></div>'+
+    '<h2>'+ST[k].n+'</h2>'+
+    (fb?'':'<div class="bar"><i id="tb" style="width:'+(left()/DUR*100)+'%"></i></div>')+
+    '<p class="q">'+q.t+'</p><div class="opts">'+opts+'</div>'+
+    (fb?'<div class="fb '+(S.res.ok?'y':'n')+'"><b>'+(S.res.ok?'Bonne réponse ! +'+S.res.pts:S.res.pick===null?'Temps écoulé…':'Pas tout à fait…')+'</b>'+
+      (S.res.ok?(S.streak>2?'Série de '+S.streak+' : bonus de 50 points. ':''):'La réponse était : '+q.ok+'. Une autre question vous attend à cette étape. ')+
+      '<p style="margin-top:6px">'+q.x+'</p><span class="ref">Lire : '+q.ref+'</span></div><div class="row"><button class="go" data-a="next" id="next">'+(S.h<=0||S.i>=ST.length?'Voir le résultat':'Continuer')+'</button></div>'
+    :'<div class="row"><button class="alt" data-a="fifty"'+(S.j?'':' disabled')+'>Joker 50/50</button><span class="muted">Touches A, B, C, D</span></div>');
+}
+
+card.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.o!==undefined)answer(S.q.o[+b.dataset.o]);
+  else if(b.dataset.a==='start')newGame();
+  else if(b.dataset.a==='next')next();
+  else if(b.dataset.a==='fifty')fifty();
+});
+document.addEventListener('keydown',e=>{
+  if(mode!=='q')return;const n=L.indexOf(e.key.toUpperCase());
+  if(n<0){const d='1234'.indexOf(e.key);if(d<0)return;if(!S.q.gone.includes(S.q.o[d]))answer(S.q.o[d]);return}
+  if(!S.q.gone.includes(S.q.o[n]))answer(S.q.o[n]);
+});
+
+drawMap();render();
+}
+</script>
+</body>
+</html>
