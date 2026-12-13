@@ -228,5 +228,22 @@
 [2, "Quel signe de l’alliance Dieu donna-t-il à Abraham ?", "La circoncision", "L’arc-en-ciel", "Le sabbat", "Un autel de pierres", "Genèse 17.9-11", "L’arc-en-ciel était le signe de l’alliance avec Noé."],
 [2, "Quel animal Dieu fournit-il à Abraham à la place d’Isaac ?", "Un bélier", "Un agneau", "Un chevreau", "Un taureau", "Genèse 22.13", "Il était retenu dans un buisson par les cornes."],
 [2, "Pourquoi Sara rit-elle quand on lui annonça un fils ?", "Elle était déjà très âgée", "Elle n’aimait pas les enfants", "Elle croyait à une plaisanterie d’Abraham", "Elle était heureuse d’avoir des jumeaux", "Genèse 18.11-15", "« Y a-t-il rien qui soit étonnant de la part de l’Éternel ? » Isaac signifie « il rit »."],
-[2, "Quel est l’aîné des fils de Jacob ?", "Ruben", "Juda", "Joseph", "Siméon", "Genèse 29.32 ; 49.3-4", "Il perdit la prééminence pour avoir souillé la couche de son père."]
+[2, "Quel est l’aîné des fils de Jacob ?", "Ruben", "Juda", "Joseph", "Siméon", "Genèse 29.32 ; 49.3-4", "Il perdit la prééminence pour avoir souillé la couche de son père."],
+[3, "De quelle tribu étaient les parents de Moïse ?", "Lévi", "Juda", "Benjamin", "Ruben", "Exode 2.1", "Les lévites seront plus tard chargés du service du tabernacle."],
+[3, "Comment Moïse rencontra-t-il sa future femme ?", "En défendant les filles de Jéthro près d’un puits", "Au palais du pharaon", "Au pied du Sinaï", "En traversant la mer Rouge", "Exode 2.15-21", "Il fit boire leur troupeau, que des bergers voulaient chasser."],
+[3, "Comment s’appelait la femme de Moïse ?", "Tsippora", "Marie", "Jokébed", "Rebecca", "Exode 2.21", "Elle était l’une des sept filles de Jéthro."],
+[3, "Quelle plaie remplit même les fours et les pétrins des Égyptiens ?", "Les grenouilles", "Les poux", "Les mouches", "Les sauterelles", "Exode 8.1-4", "Deuxième plaie ; les magiciens purent l’imiter."],
+[3, "Quel goût avait la manne ?", "Celui de gâteaux au miel", "Celui du pain d’orge", "Celui de la viande", "Celui du sel", "Exode 16.31", "Elle ressemblait à de la graine de coriandre, blanche."],
+[3, "Combien de manne fallait-il ramasser le sixième jour ?", "Le double", "Rien", "La moitié", "Sept fois plus", "Exode 16.22-26", "Car le septième jour, jour du repos, il n’en tombait pas."],
+[3, "Qu’arrivait-il à la manne gardée jusqu’au lendemain ?", "Elle se gâtait et il s’y mettait des vers", "Elle devenait dure", "Elle disparaissait", "Elle devenait amère", "Exode 16.19-20", "Sauf celle du sixième jour, gardée pour le sabbat."],
+[3, "Quel peuple attaqua Israël à Rephidim ?", "Amalek", "Les Philistins", "Les Moabites", "Les Égyptiens", "Exode 17.8", "Josué combattit pendant que Moïse tenait les mains levées."],
+[3, "Où l’arche de l’alliance était-elle placée ?", "Dans le lieu très saint du tabernacle", "Devant l’entrée du camp", "Sous une tente à part", "Au sommet du Sinaï", "Exode 26.33-34", "Un voile séparait le lieu saint du lieu très saint."],
+[4, "Combien d’espions firent un mauvais rapport sur Canaan ?", "Dix", "Deux", "Douze", "Sept", "Nombres 13.31-14.38", "Seuls Josué et Caleb firent un bon rapport."],
+[4, "Qu’arriva-t-il à la génération qui refusa d’entrer en Canaan ?", "Elle mourut dans le désert pendant quarante ans", "Elle retourna en Égypte", "Elle entra quand même", "Elle fut changée en pierre", "Nombres 14.29-35", "Une année pour chacun des quarante jours d’exploration."],
+[4, "Que réclama le peuple, lassé de la manne ?", "De la viande", "Du vin", "Des fruits", "Du miel", "Nombres 11.4-6", "« Qui nous donnera de la viande à manger ? » Dieu envoya des cailles."],
+[4, "Quelle tribu fut mise à part pour le service du tabernacle ?", "Lévi", "Juda", "Dan", "Éphraïm", "Nombres 3.5-10", "Elle remplaçait les premiers-nés d’Israël."],
+[4, "Que fit l’ânesse de Balaam en voyant l’ange ?", "Elle se détourna, puis se coucha", "Elle s’enfuit dans le désert", "Elle se mit à courir", "Elle frappa l’ange", "Nombres 22.21-27", "Balaam la frappa trois fois, avant que Dieu lui ouvre la bouche."],
+[4, "Dans quel livre les dix commandements sont-ils redonnés une seconde fois ?", "Le Deutéronome", "Le Lévitique", "Les Nombres", "Josué", "Deutéronome 5.6-21", "Deutéronome signifie « seconde loi »."],
+[4, "Que Moïse demandait-il d’enseigner aux enfants ?", "Les commandements de Dieu", "L’art de la guerre", "L’histoire de l’Égypte", "Les secrets du tabernacle", "Deutéronome 6.6-7", "« Tu les inculqueras à tes enfants, et tu en parleras quand tu seras dans ta maison. »"],
+[4, "Combien de tribus d’Israël s’installèrent à l’est du Jourdain ?", "Deux tribus et demie", "Une tribu", "Six tribus", "Douze tribus", "Nombres 32.33", "Ruben, Gad et la moitié de la tribu de Manassé."]
 ]
