@@ -499,7 +499,7 @@ function drawMap(){
 
 function paintMap(){
   let i=0,done=0,cur=false;
-  if(mode==='live'&&LIVE&&LIVE.st){const t=LIVE.st;i=stn(t,Math.max(0,t.idx));done=t.etat==='fin'?P.length:t.idx<0?0:(t.etat==='reponse'||t.etat==='classement')?stn(t,t.idx+1):stn(t,t.idx);cur=t.etat==='question'}
+  if(mode==='live'&&LIVE&&LIVE.st){const t=LIVE.st;i=stn(t,Math.max(0,t.idx));done=t.etat==='fin'?P.length:t.idx<0?0:(t.etat==='reponse'||t.etat==='classement')?doneAt(t,t.idx):stn(t,t.idx);cur=t.etat==='question'}
   else if(S&&mode!=='org'&&mode!=='join'){i=Math.min(S.i,P.length-1);done=S.i;cur=mode!=='start'&&S.i<P.length}
   P.forEach((_,k)=>{document.getElementById('s'+k).setAttribute('class','st '+(k<done?'done':k===i&&cur?'cur':'todo'))});
   const [x,y]=P[i];document.getElementById('tok').style.transform='translate('+x+'px,'+y+'px)';
@@ -602,7 +602,11 @@ async function rpc(f,a){
   if(!r.ok)throw new Error(d&&d.message?d.message:'Problème de connexion, réessayez.');
   return d;
 }
-const tot=s=>s.total||12,stn=(s,i)=>Math.min(P.length-1,Math.floor(i*P.length/tot(s)));
+const tot=s=>s.total||12,per=s=>s.niveau==='progressif'?tot(s)/3:tot(s);
+const stn=(s,i)=>Math.min(P.length-1,Math.floor((i%per(s))*P.length/per(s))),doneAt=(s,i)=>Math.floor(((i%per(s))+1)*P.length/per(s));
+const qlv=(s,i)=>s.niveau==='progressif'?['facile','moyen','difficile'][Math.min(2,Math.floor(i/per(s)))]:s.niveau;
+const lvName=k=>k==='progressif'?'3 niveaux':LV[k].n;
+let olv=LV[lv]?lv:'moyen';
 let nq=12;
 const bankLv=(l,i)=>l==='facile'?EASY[i]:ST[i].q;
 const joinUrl=c=>location.origin+location.pathname+'?partie='+c;
@@ -664,7 +668,7 @@ async function hostAct(f){
 const hostNext=()=>hostAct(async()=>{
   const s=LIVE.st,i=s.idx+1;
   if(i>=tot(s)){await rpc('changer_etat',{p_token:LIVE.token,p_etat:'fin'});return}
-  const used=LIVE.used||(LIVE.used=[]),all=bankLv(s.niveau,stn(s,i)),free=all.filter(q=>!used.includes(q[0])),qs=free.length?free:all;
+  const used=LIVE.used||(LIVE.used=[]),all=bankLv(qlv(s,i),stn(s,i)),free=all.filter(q=>!used.includes(q[0])),qs=free.length?free:all;
   const q=qs[Math.random()*qs.length|0],o=shuffle(q.slice(1,5));
   await rpc('poser_question',{p_token:LIVE.token,p_idx:i,p_question:q[0],p_options:o,p_bonne:o.indexOf(q[1]),p_ref:q[5],p_expl:q[6]||''});
   used.push(q[0]);store('chemin-hote',JSON.stringify({code:LIVE.code,token:LIVE.token,used}));
@@ -674,7 +678,7 @@ async function orgCreate(){
   if(fbusy)return;
   fbusy=true;ferr='';render();
   try{
-    const d=await rpc('creer_partie',{p_niveau:lv,p_total:nq});
+    const d=await rpc('creer_partie',{p_niveau:olv,p_total:nq});
     store('chemin-hote',JSON.stringify({code:d.code,token:d.token}));fbusy=false;fv.mdp='';
     startLive({role:'h',code:d.code,token:d.token});
   }catch(e){fbusy=false;ferr=e.message;render()}
@@ -691,13 +695,14 @@ async function playerJoin(){
     startLive({role:'p',code:c,token:d.token,nom:n});
   }catch(e){fbusy=false;ferr=e.message;render()}
 }
-const lvTxt=l=>(l==='facile'?'Questions connues':'Questions pour connaisseurs')+' · '+LV[l].t+' secondes par question';
+const lvTxt=l=>l==='progressif'?'Facile, puis Moyen, puis Difficile : un tiers des questions à chaque niveau, avec 30, puis 25, puis 15 secondes par question':(l==='facile'?'Questions connues':'Questions pour connaisseurs')+' · '+LV[l].t+' secondes par question';
+const olvT=l=>l==='progressif'?(30+25+15)/3:LV[l].t;
 function renderForm(){
   const e=ferr?'<p class="err">'+esc(ferr)+'</p>':'';
   if(mode==='org'){
     card.innerHTML='<h2>Organiser une partie</h2><p>Projetez cet écran : les joueurs scannent le QR code, entrent leur prénom et attendent. Quand tout le monde est là, vous lancez la partie, et chacun répond à la même question au même moment sur son téléphone.</p>'+
     '<form id="fo" class="grid">'+
-    '<p><b>Niveau des questions</b></p>'+tabs(lv,'lv')+'<p class="muted">'+lvTxt(lv)+'.</p><p><b>Nombre de questions</b></p><div class="lvs" role="group" aria-label="Nombre de questions">'+[12,24,36].map(n=>'<button type="button" class="lvb'+(n===nq?' on':'')+'" aria-pressed="'+(n===nq)+'" data-nq="'+n+'">'+n+'</button>').join('')+'</div><p class="muted">'+(nq/12)+' question'+(nq>12?'s':'')+' par étape du chemin · environ '+Math.round(nq*(LV[lv].t+25)/60)+' minutes.</p>'+e+
+    '<p><b>Niveau des questions</b></p><div class="lvs" role="group" aria-label="Niveau">'+['facile','moyen','difficile','progressif'].map(k=>'<button type="button" class="lvb'+(k===olv?' on':'')+'" aria-pressed="'+(k===olv)+'" data-olv="'+k+'">'+(k==='progressif'?'Les 3 niveaux':LV[k].n)+'</button>').join('')+'</div><p class="muted">'+lvTxt(olv)+'.</p><p><b>Nombre de questions</b></p><div class="lvs" role="group" aria-label="Nombre de questions">'+[12,24,36].map(n=>'<button type="button" class="lvb'+(n===nq?' on':'')+'" aria-pressed="'+(n===nq)+'" data-nq="'+n+'">'+n+'</button>').join('')+'</div><p class="muted">'+(nq/12)+' question'+(nq>12?'s':'')+' par étape du chemin · environ '+Math.round(nq*(olvT(olv)+25)/60)+' minutes.</p>'+e+
     '<div class="row"><button class="go"'+(fbusy?' disabled':'')+'>'+(fbusy?'Création…':'Créer la partie')+'</button><button type="button" class="alt" data-a="home">Retour</button></div></form>';
   }else{
     card.innerHTML='<h2>Rejoindre une partie</h2><p>Entrez votre prénom, puis attendez que l’organisateur lance la partie.</p>'+
@@ -712,8 +717,8 @@ function renderLive(){
   const s=LIVE.st,err=LIVE.err?'<p class="err">'+esc(LIVE.err)+'</p>':'';
   if(!s){card.innerHTML='<h2>Connexion…</h2>'+(err||'<p class="muted">Connexion à la partie '+fmtCode(LIVE.code)+'…</p>')+'<div class="row"><button class="alt" data-a="quit">Quitter</button></div>';return}
   const nm=s.idx>=0?ST[stn(s,s.idx)].n:'';
-  const top='<div class="step"><span>Partie '+fmtCode(LIVE.code)+' · '+LV[s.niveau].n+' · '+tot(s)+' questions</span><span>'+(LIVE.role==='h'?s.nb+' joueur'+(s.nb>1?'s':''):esc(LIVE.nom)+' · '+((s.moi&&s.moi.score)||0)+' pts')+'</span></div>';
-  const qhead=()=>'<div class="step"><span>Question '+(s.idx+1)+' sur '+tot(s)+' · '+nm+'</span><span id="lt">'+Math.ceil(remain()/1000)+' s</span></div><div class="bar"><i id="lb" style="width:'+(remain()/(s.duree*1000)*100)+'%"></i></div>';
+  const top='<div class="step"><span>Partie '+fmtCode(LIVE.code)+' · '+lvName(s.niveau)+' · '+tot(s)+' questions</span><span>'+(LIVE.role==='h'?s.nb+' joueur'+(s.nb>1?'s':''):esc(LIVE.nom)+' · '+((s.moi&&s.moi.score)||0)+' pts')+'</span></div>';
+  const qhead=()=>'<div class="step"><span>Question '+(s.idx+1)+' sur '+tot(s)+' · '+(s.niveau==='progressif'?LV[qlv(s,s.idx)].n+' · ':'')+nm+'</span><span id="lt">'+Math.ceil(remain()/1000)+' s</span></div><div class="bar"><i id="lb" style="width:'+(remain()/(s.duree*1000)*100)+'%"></i></div>';
   const dis=LIVE.busy?' disabled':'';
   if(LIVE.role==='h'){
     if(s.etat==='attente'){
@@ -732,7 +737,7 @@ function renderLive(){
     }else if(s.etat==='classement'){
       const last=s.idx>=tot(s)-1;
       card.innerHTML=top+'<h2>Classement après '+(s.idx+1)+' question'+(s.idx?'s':'')+'</h2>'+lbList(s.joueurs)+err+
-      '<div class="row"><button class="go" data-a="hnext"'+dis+'>'+(last?'Voir les résultats finaux':'Question suivante')+'</button>'+(last?'':'<button class="alt" data-a="hend"'+dis+'>Terminer maintenant</button>')+'</div>';
+      '<div class="row"><button class="go" data-a="hnext"'+dis+'>'+(last?'Voir les résultats finaux':qlv(s,s.idx+1)!==qlv(s,s.idx)?'Passer au niveau '+LV[qlv(s,s.idx+1)].n:'Question suivante')+'</button>'+(last?'':'<button class="alt" data-a="hend"'+dis+'>Terminer maintenant</button>')+'</div>';
     }else{
       const w=(s.joueurs||[])[0];
       card.innerHTML=top+'<h2>Résultats finaux</h2>'+(w?'<p>Vainqueur : <b>'+esc(w.nom)+'</b> avec '+esc(w.score)+' points.</p>':'')+lbList(s.joueurs)+
@@ -782,6 +787,7 @@ card.addEventListener('click',e=>{
   if(a==='hend'){hostSet('fin');return}
   if(a==='hnew'){store('chemin-hote','');stopLive();mode='org';render();return}
   if(b.dataset.o!==undefined)answer(S.q.o[+b.dataset.o]);
+  else if(b.dataset.olv){olv=b.dataset.olv;render()}
   else if(b.dataset.nq){nq=+b.dataset.nq;render()}
   else if(b.dataset.lv){lv=b.dataset.lv;store('chemin-promesse-niveau',lv);render()}
   else if(b.dataset.tl){tlv=b.dataset.tl;showTop()}
