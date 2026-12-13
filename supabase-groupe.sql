@@ -1,11 +1,6 @@
 -- Mode « jeu en groupe » de « Le Chemin de la Promesse »
 -- À coller dans Supabase > SQL Editor, puis « Run ». Le script peut être rejoué sans risque.
--- Le mot de passe organisateur se règle à part (voir la dernière section), il n'est pas dans ce fichier.
-
-create table if not exists public.jeu_reglages (
-  cle text primary key,
-  valeur text not null
-);
+-- Pas de mot de passe : n'importe qui peut organiser une partie.
 
 create table if not exists public.parties (
   id uuid primary key default gen_random_uuid(),
@@ -44,11 +39,10 @@ create table if not exists public.reponses (
 );
 
 -- Aucune lecture directe : tout passe par les fonctions ci-dessous.
-alter table public.jeu_reglages enable row level security;
 alter table public.parties enable row level security;
 alter table public.joueurs enable row level security;
 alter table public.reponses enable row level security;
-revoke all on public.jeu_reglages, public.parties, public.joueurs, public.reponses from anon, authenticated;
+revoke all on public.parties, public.joueurs, public.reponses from anon, authenticated;
 
 create or replace function public.jeu_scores(p uuid)
 returns table (joueur_id uuid, nom text, score int, rang bigint)
@@ -60,13 +54,10 @@ language sql stable set search_path = public as $$
   group by j.id, j.nom
 $$;
 
-create or replace function public.creer_partie(p_mdp text, p_niveau text)
+create or replace function public.creer_partie(p_niveau text)
 returns json language plpgsql security definer set search_path = public as $$
 declare v_code text; v parties;
 begin
-  if p_mdp is distinct from (select valeur from jeu_reglages where cle = 'mdp_organisateur') then
-    raise exception 'Mot de passe incorrect';
-  end if;
   if p_niveau not in ('facile','moyen','difficile') then raise exception 'Niveau inconnu'; end if;
   delete from parties where cree_le < now() - interval '2 days';
   loop
@@ -187,7 +178,7 @@ end $$;
 
 revoke all on function public.jeu_scores(uuid) from public, anon, authenticated;
 grant execute on function
-  public.creer_partie(text, text),
+  public.creer_partie(text),
   public.poser_question(uuid, int, text, jsonb, int, text, text),
   public.changer_etat(uuid, text),
   public.rejoindre(text, text),
@@ -198,6 +189,3 @@ to anon, authenticated;
 
 notify pgrst, 'reload schema';
 
--- Mot de passe organisateur (à exécuter à part, avec votre propre mot de passe) :
--- insert into public.jeu_reglages (cle, valeur) values ('mdp_organisateur', 'VOTRE_MOT_DE_PASSE')
---   on conflict (cle) do update set valeur = excluded.valeur;
