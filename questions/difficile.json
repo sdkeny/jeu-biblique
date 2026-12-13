@@ -642,5 +642,20 @@
 [11, "Quel nom est écrit sur le vêtement du cavalier du cheval blanc en Apocalypse 19 ?", "« Roi des rois et Seigneur des seigneurs »", "« Fils de David »", "« Agneau de Dieu »", "« Alpha et Oméga »", "Apocalypse 19.16", "Il est aussi appelé « Fidèle et Véritable » (19.11)."],
 [11, "Quelles sont les dimensions de la nouvelle Jérusalem selon Apocalypse 21 ?", "Douze mille stades en longueur, largeur et hauteur", "Mille coudées de côté", "Sept mille stades de long", "Cent quarante-quatre stades de haut", "Apocalypse 21.16", "Une ville en forme de cube, comme le lieu très saint du temple."],
 [11, "Que dit l’ange quand Jean tombe à ses pieds pour l’adorer ?", "« Garde-toi de le faire ! Je suis ton compagnon de service »", "« Relève-toi, roi d’Israël »", "« Tu es béni »", "« Adore-moi encore »", "Apocalypse 19.10 ; 22.8-9", "« Adore Dieu. »"],
-[11, "Combien de fruits l’arbre de vie produit-il dans la nouvelle Jérusalem ?", "Douze, un chaque mois", "Un seul", "Sept", "Quarante", "Apocalypse 22.2", "Ses feuilles servent à la guérison des nations."]
+[11, "Combien de fruits l’arbre de vie produit-il dans la nouvelle Jérusalem ?", "Douze, un chaque mois", "Un seul", "Sept", "Quarante", "Apocalypse 22.2", "Ses feuilles servent à la guérison des nations."],
+[2, "Quel âge avait Isaac à sa mort ?", "Cent quatre-vingts ans", "Cent soixante-quinze ans", "Cent trente ans", "Cent dix ans", "Genèse 35.28-29", "Ésaü et Jacob l’enterrèrent ensemble."],
+[2, "Combien d’années Ismaël vécut-il ?", "Cent trente-sept ans", "Cent dix ans", "Quatre-vingt-dix ans", "Cent soixante-quinze ans", "Genèse 25.17", "Il eut douze fils, chefs de douze peuples."],
+[2, "Quelle femme Abraham épousa-t-il après la mort de Sara ?", "Ketura", "Agar", "Mileca", "Basmath", "Genèse 25.1-2", "Elle lui donna plusieurs fils, dont Madian."],
+[2, "Quel était l’ancien nom d’Hébron, où mourut Sara ?", "Kirjath-Arba", "Luz", "Laïs", "Jébus", "Genèse 23.2", "Arba était un homme très grand parmi les Anakim (Josué 14.15)."],
+[2, "Pourquoi Ésaü fut-il aussi appelé Édom ?", "À cause du potage roux qu’il demanda", "À cause de sa barbe", "À cause du pays de Séir", "À cause de son arc", "Genèse 25.30", "Édom signifie « roux »."],
+[2, "Comment Jacob nomma-t-il le lieu où les anges de Dieu le rencontrèrent ?", "Mahanaïm", "Peniel", "Béthel", "Succoth", "Genèse 32.2-3", "Mahanaïm signifie « deux camps »."],
+[2, "Quel nom Laban donna-t-il au monceau de pierres de l’alliance avec Jacob ?", "Jegar-Sahadutha", "Galed", "Mitspa", "Ebenézer", "Genèse 31.47", "Laban le nomma en araméen ; Jacob l’appela Galed en hébreu."],
+[2, "Quel ami adullamite accompagnait Juda dans l’histoire de Tamar ?", "Hira", "Éliézer", "Achuzzath", "Phicol", "Genèse 38.1 ; 38.20", "Il fut chargé de porter le chevreau promis."],
+[2, "Quels gages Tamar demanda-t-elle à Juda ?", "Son cachet, son cordon et son bâton", "Son anneau et sa ceinture", "Un chevreau et une tunique", "Son épée et son manteau", "Genèse 38.18", "Elle les montra plus tard pour prouver qui était le père."],
+[2, "Combien de corbeilles le panetier portait-il sur la tête dans son songe ?", "Trois", "Sept", "Deux", "Une", "Genèse 40.16-19", "Les oiseaux mangeaient dans la corbeille du dessus."],
+[2, "Quelle part des récoltes les Égyptiens durent-ils donner au pharaon sous Joseph ?", "Le cinquième", "Le dixième", "La moitié", "Le tiers", "Genèse 47.24-26", "Seules les terres des prêtres n’appartenaient pas au pharaon."],
+[2, "Pendant combien de jours les Égyptiens pleurèrent-ils Jacob ?", "Soixante-dix jours", "Trente jours", "Sept jours", "Quarante jours", "Genèse 50.3", "Quarante jours furent nécessaires pour l’embaumer."],
+[2, "Combien de rois s’opposèrent dans la bataille où Lot fut fait prisonnier ?", "Quatre rois contre cinq", "Deux rois contre trois", "Sept rois contre sept", "Un roi contre douze", "Genèse 14.9", "Dans la vallée de Siddim, pleine de puits de bitume."],
+[2, "Qui était le père de Rebecca ?", "Bethuel", "Laban", "Nachor", "Térach", "Genèse 24.15 ; 24.24", "Bethuel était le fils de Nachor, frère d’Abraham."],
+[2, "Combien de fils Ismaël eut-il ?", "Douze", "Sept", "Deux", "Six", "Genèse 25.13-16", "Comme Dieu l’avait promis : « Il engendrera douze princes » (17.20)."]
 ]
